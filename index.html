@@ -151,6 +151,50 @@ h2{font-family:"Bebas Neue",Archivo,sans-serif;font-weight:400;letter-spacing:.0
 .step b{display:block;margin:6px 0 4px}
 .step p{margin:0;color:var(--muted)}
 
+/* Movie details panel (poster tap) */
+.card{cursor:pointer}
+.card:focus-visible,.rel:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+button.rel{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
+.tap-hint{position:absolute;right:12px;bottom:12px;z-index:2;background:rgba(0,0,0,.55);color:#fff;
+  font-size:.78rem;font-weight:800;padding:6px 11px;border-radius:999px;backdrop-filter:blur(3px)}
+.detail-overlay{position:fixed;inset:0;z-index:50;background:rgba(12,5,9,.72);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;padding:18px}
+.detail-overlay[hidden]{display:none}
+.detail-panel{position:relative;background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:22px;box-shadow:var(--shadow);width:100%;max-width:880px;max-height:calc(100dvh - 36px);
+  overflow-y:auto;display:grid;grid-template-columns:320px minmax(0,1fr)}
+.detail-poster{width:100%;aspect-ratio:2/3;height:auto;object-fit:cover;display:block;background:var(--surface2);align-self:start;position:sticky;top:0}
+.detail-body{padding:28px 28px 24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.detail-kicker{color:var(--red);font-weight:800;font-size:.82rem;letter-spacing:.07em;text-transform:uppercase}
+.detail-body h3{font-family:"Bebas Neue",Archivo,sans-serif;font-weight:400;letter-spacing:.04em;
+  font-size:clamp(2.4rem,6vw,3.6rem);line-height:.98;margin:0;overflow-wrap:anywhere}
+.detail-meta{color:var(--muted);font-weight:700;line-height:1.5}
+.detail-rows{display:flex;flex-direction:column}
+.d-row{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-top:1px solid var(--line)}
+.d-row span{color:var(--muted);font-weight:700;font-size:.92rem}
+.d-row b{text-align:right;overflow-wrap:anywhere}
+.detail-note{line-height:1.6;margin:0;font-size:1.02rem}
+.detail-watch{margin-top:auto}
+.detail-nowatch{background:var(--goldbg);border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px;line-height:1.55;margin-top:auto}
+.detail-close-x{position:absolute;top:14px;right:14px;z-index:3;width:46px;height:46px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.55);color:#fff;font-size:1.35rem;line-height:1;
+  cursor:pointer;display:flex;align-items:center;justify-content:center}
+.detail-back{align-self:flex-start;min-height:46px;padding:10px 18px;border-radius:999px;cursor:pointer;
+  border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font-weight:800}
+@media (max-width:680px){
+  .detail-overlay{padding:10px;align-items:flex-end}
+  .detail-panel{grid-template-columns:minmax(0,1fr);max-height:calc(100dvh - 20px);border-radius:20px}
+  .detail-poster{position:static}
+  .detail-close-x{position:fixed;top:24px;right:24px}
+  .detail-body{padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .detail-watch{min-height:54px;font-size:1.02rem}
+}
+@media (prefers-reduced-motion:no-preference){
+  .detail-panel{animation:detailIn .22s ease-out}
+  @keyframes detailIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
+
 footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);
   font-size:.88rem;line-height:1.65}
 footer a{color:var(--red);font-weight:600}
@@ -207,6 +251,7 @@ footer a{color:var(--red);font-weight:600}
   <div class="notice">
     <strong>Note:</strong> Ivide movie direct play aavilla. Movie card-ile button tap cheythaal
     official OTT website open aavum — avide movie peru search cheythu kaanu.
+    <strong>Poster tap cheythaal</strong> aa movie-yude ella details-um kaanam.
     Chila movies-inu subscription venam, chilathu free aayum kittum.
   </div>
 
@@ -224,7 +269,7 @@ footer a{color:var(--red);font-weight:600}
     <div class="rel-list" id="ottReleases"></div>
 
     <p class="rel-note">* Expected date aanu — makers date maattiyaal maaram. Ticket edukku munpu theatre app-il confirm cheyyu.
-    OTT card tap cheythaal aa platform-inte official website open aavum.</p>
+    Poster tap cheythaal ella details-um kaanam; OTT button avide undu.</p>
   </section>
 
   <div class="controls">
@@ -237,7 +282,7 @@ footer a{color:var(--red);font-weight:600}
 
   <section aria-label="Movies">
     <h2>Movies — Evide Kaanam?</h2>
-    <p class="sub">Malayalam movies-um mattu language movies-um official OTT-il evide kaanam ennu ivide kandupidikkaam.</p>
+    <p class="sub">Poster tap cheythaal ella details-um kaanam. Malayalam movies-um mattu language movies-um official OTT-il evide kaanam ennu ivide kandupidikkaam.</p>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty">
       Aa peru ulla movie ivide illa bro.<br>
@@ -288,6 +333,23 @@ footer a{color:var(--red);font-weight:600}
   </footer>
 
 </main>
+
+<div class="detail-overlay" id="detailOverlay" hidden>
+  <div class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <button type="button" class="detail-close-x" id="detailCloseX" aria-label="Close">&times;</button>
+    <img class="detail-poster" id="detailPoster" alt="">
+    <div class="detail-body">
+      <div class="detail-kicker" id="detailKicker"></div>
+      <h3 id="detailTitle"></h3>
+      <div class="detail-meta" id="detailMeta"></div>
+      <div class="detail-rows" id="detailRows"></div>
+      <p class="detail-note" id="detailNote"></p>
+      <a class="watch detail-watch" id="detailWatch" href="#" target="_blank" rel="noopener"></a>
+      <div class="detail-nowatch" id="detailNoWatch" hidden></div>
+      <button type="button" class="detail-back" id="detailBack">&larr; Back</button>
+    </div>
+  </div>
+</div>
 
 <script>
 var PLATFORMS = {
@@ -449,16 +511,18 @@ function renderChips(){
 
 function render(){
   var term = q.value.trim().toLowerCase();
-  var list = MOVIES.filter(function(m){
+  var list = MOVIES.map(function(m, idx){ return {m:m, idx:idx}; }).filter(function(e){
+    var m = e.m;
     var okLang = activeLang === "Ellam" || m.lang === activeLang;
     var okTerm = !term || (m.t + " " + m.lang + " " + m.genre + " " + m.plat).toLowerCase().indexOf(term) !== -1;
     return okLang && okTerm;
   });
-  grid.innerHTML = list.map(function(m, i){
+  grid.innerHTML = list.map(function(e, i){
+    var m = e.m;
     var p = PLATFORMS[m.plat];
-    return '<article class="card">' +
+    return '<article class="card" tabindex="0" role="button" aria-haspopup="dialog" data-kind="movie" data-idx="' + e.idx + '" aria-label="' + esc(m.t) + ' details kaanu">' +
       '<div class="poster c' + ((i % 8) + 1) + '">' + posterImg(m.t, "") +
-      '<span class="lang">' + esc(m.lang) + '</span>' +
+      '<span class="lang">' + esc(m.lang) + '</span><span class="tap-hint">Details kaanu &rsaquo;</span>' +
       '<h3 class="title">' + esc(m.t) + '</h3></div>' +
       '<div class="card-body">' +
       '<div class="meta">' + (m.y ? m.y + " · " : "") + esc(m.genre) + " · " + esc(m.plat) + '</div>' +
@@ -493,7 +557,7 @@ function whenLabel(iso){
   return {text:days + " days kazhinju", done:false};
 }
 
-function releaseRow(r, info, href){
+function releaseRow(r, info, kind, idx){
   var parts = r.date.split("-");
   var w = whenLabel(r.date);
   var inner = posterImg(r.t, "rel-poster") +
@@ -501,18 +565,104 @@ function releaseRow(r, info, href){
     '<div class="m">' + MONTHS[+parts[1] - 1] + " " + parts[0] + '</div></div>' +
     '<div class="rel-main"><b>' + esc(r.t) + '</b><span>' + esc(info) + '</span></div>' +
     '<span class="when' + (w.done ? " done" : "") + '">' + w.text + '</span>';
-  if (href) return '<a class="rel" href="' + href + '" target="_blank" rel="noopener">' + inner + '</a>';
-  return '<div class="rel">' + inner + '</div>';
+  return '<button type="button" class="rel" data-kind="' + kind + '" data-idx="' + idx +
+    '" aria-haspopup="dialog" aria-label="' + esc(r.t) + ' details kaanu">' + inner + '</button>';
 }
 
 function renderReleases(){
   document.getElementById("theatreReleases").innerHTML =
-    THEATRE_RELEASES.map(function(r){ return releaseRow(r, r.info, null); }).join("");
+    THEATRE_RELEASES.map(function(r, i){ return releaseRow(r, r.info, "theatre", i); }).join("");
   document.getElementById("ottReleases").innerHTML =
-    OTT_RELEASES.map(function(r){
-      return releaseRow(r, r.plat + "-il kaanam ↗", PLATFORMS[r.plat].url);
+    OTT_RELEASES.map(function(r, i){
+      return releaseRow(r, r.plat + " OTT release", "ott", i);
     }).join("");
 }
+
+/* ---- Movie details panel ---- */
+var overlay = document.getElementById("detailOverlay");
+var lastTrigger = null;
+
+function fmtDate(iso){
+  var p = iso.split("-");
+  return (+p[2]) + " " + MONTHS[+p[1] - 1] + " " + p[0];
+}
+function detailRow(label, value){
+  if (!value) return "";
+  return '<div class="d-row"><span>' + esc(label) + '</span><b>' + esc(value) + '</b></div>';
+}
+function openDetail(kind, idx, trigger){
+  var d = {kicker:"", title:"", meta:"", rows:"", note:"", watchText:"", watchUrl:"", noWatch:""};
+  if (kind === "movie"){
+    var m = MOVIES[idx]; if (!m) return;
+    d.kicker = "Movie Details"; d.title = m.t;
+    d.meta = [m.lang, m.y, m.genre].filter(Boolean).join(" · ");
+    d.rows = detailRow("Language", m.lang) + detailRow("Year", m.y ? String(m.y) : "") +
+      detailRow("Genre", m.genre) + detailRow("OTT Platform", m.plat);
+    d.note = m.note;
+    d.watchText = m.plat + "-il kaanu ↗"; d.watchUrl = PLATFORMS[m.plat].url;
+  } else if (kind === "theatre"){
+    var r = THEATRE_RELEASES[idx]; if (!r) return;
+    var w = whenLabel(r.date);
+    d.kicker = "Theatre Release"; d.title = r.t;
+    d.meta = "Malayalam · Theatre · " + fmtDate(r.date);
+    d.rows = detailRow("Language", "Malayalam") +
+      detailRow("Theatre Release Date", fmtDate(r.date) + (r.expected ? " (Expected*)" : "")) +
+      detailRow("Status", w.text);
+    d.note = r.info.replace(/ · Expected date\*$/, "");
+    d.noWatch = "Ithu theatre release aanu bro. Ticket edukku munpu theatre app-il date confirm cheyyu." +
+      (r.expected ? " Date expected aanu — makers maattiyaal maaram." : "");
+  } else if (kind === "ott"){
+    var o = OTT_RELEASES[idx]; if (!o) return;
+    var ow = whenLabel(o.date);
+    d.kicker = "OTT Release"; d.title = o.t;
+    d.meta = "Malayalam · " + o.plat + " · " + fmtDate(o.date);
+    d.rows = detailRow("Language", "Malayalam") +
+      detailRow("OTT Release Date", fmtDate(o.date)) +
+      detailRow("Status", ow.text) + detailRow("OTT Platform", o.plat);
+    d.note = o.plat + "-il " + fmtDate(o.date) + " muthal kaanam.";
+    d.watchText = o.plat + "-il kaanu ↗"; d.watchUrl = PLATFORMS[o.plat].url;
+  } else return;
+
+  var slug = POSTERS[d.title];
+  var img = document.getElementById("detailPoster");
+  if (slug && POSTER_DATA[slug]){ img.src = POSTER_DATA[slug]; img.alt = d.title + " movie poster"; img.style.display = ""; }
+  else { img.removeAttribute("src"); img.alt = ""; img.style.display = "none"; }
+  document.getElementById("detailKicker").textContent = d.kicker;
+  document.getElementById("detailTitle").textContent = d.title;
+  document.getElementById("detailMeta").textContent = d.meta;
+  document.getElementById("detailRows").innerHTML = d.rows;
+  document.getElementById("detailNote").textContent = d.note;
+  var watch = document.getElementById("detailWatch");
+  var noWatch = document.getElementById("detailNoWatch");
+  if (d.watchUrl){ watch.href = d.watchUrl; watch.textContent = d.watchText; watch.style.display = ""; noWatch.hidden = true; }
+  else { watch.style.display = "none"; noWatch.textContent = d.noWatch; noWatch.hidden = false; }
+  lastTrigger = trigger || null;
+  overlay.hidden = false;
+  document.documentElement.style.overflow = "hidden";
+  document.getElementById("detailCloseX").focus();
+}
+function closeDetail(){
+  overlay.hidden = true;
+  document.documentElement.style.overflow = "";
+  if (lastTrigger && lastTrigger.focus) lastTrigger.focus();
+  lastTrigger = null;
+}
+document.addEventListener("click", function(e){
+  if (e.target === overlay){ closeDetail(); return; }
+  var card = e.target.closest ? e.target.closest("[data-kind]") : null;
+  if (card && !(e.target.closest && e.target.closest(".watch"))){
+    openDetail(card.getAttribute("data-kind"), +card.getAttribute("data-idx"), card);
+  }
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && !overlay.hidden){ closeDetail(); return; }
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("card")){
+    e.preventDefault();
+    openDetail(e.target.getAttribute("data-kind"), +e.target.getAttribute("data-idx"), e.target);
+  }
+});
+document.getElementById("detailCloseX").addEventListener("click", closeDetail);
+document.getElementById("detailBack").addEventListener("click", closeDetail);
 
 q.addEventListener("input", render);
 renderChips();
