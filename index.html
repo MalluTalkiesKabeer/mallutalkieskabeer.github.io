@@ -40,7 +40,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;overflow-x:clip;
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 a{color:inherit}
 button,input{font:inherit}
@@ -48,7 +48,7 @@ button,input{font:inherit}
 
 /* Hero */
 .hero{position:relative;margin:14px auto 0;max-width:1120px;border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
-.hero img{display:block;width:100%;height:min(52vh,460px);min-height:340px;object-fit:cover;object-position:center}
+.hero img{display:block;width:100%;height:min(52vh,460px);min-height:340px;object-fit:cover}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,4,8,.05) 30%,rgba(10,4,8,.82) 100%)}
 .hero-text{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:26px 26px 24px;color:#fff}
 .hero h1{font-family:"Bebas Neue",Archivo,sans-serif;font-weight:400;letter-spacing:.04em;
@@ -72,11 +72,8 @@ button,input{font:inherit}
 .rel-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .rel{display:flex;gap:14px;align-items:center;min-width:0;background:var(--surface);border:1px solid var(--line);
   border-radius:18px;padding:14px;box-shadow:var(--shadow);text-decoration:none}
-.rel-poster-wrap{flex:0 0 108px;width:108px;aspect-ratio:2/3;position:relative;overflow:hidden;
-  border-radius:12px;background:#171017;display:block}
-.poster-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
-  filter:blur(18px) saturate(1.2) brightness(.7);transform:scale(1.18);display:block}
-.rel-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+.rel-poster{flex:0 0 92px;width:92px;height:138px;object-fit:cover;border-radius:12px;
+  background:var(--surface2);display:block}
 .datebox{flex:0 0 58px;text-align:center;background:var(--goldbg);border:1px solid var(--line);
   border-radius:12px;padding:7px 2px;color:var(--maroon)}
 .datebox .d{font-family:"Bebas Neue",Archivo,sans-serif;font-size:1.7rem;line-height:1}
@@ -109,20 +106,18 @@ h2{font-family:"Bebas Neue",Archivo,sans-serif;font-weight:400;letter-spacing:.0
 .count{color:var(--muted);font-weight:600;font-size:.92rem;margin:6px 0 0}
 
 /* Movie cards */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:22px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(305px,1fr));gap:22px;margin-top:16px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;
   box-shadow:var(--shadow);display:flex;flex-direction:column}
-.poster{aspect-ratio:2/3;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden;background:#171017}
-.poster .poster-main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+.poster{aspect-ratio:2/3;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .poster .lang{position:relative;z-index:1}
 .poster::after{content:"";position:absolute;inset:auto 0 0 0;height:5px;
   background:repeating-linear-gradient(90deg,#f2c14e 0 10px,transparent 10px 20px)}
 .poster .lang{align-self:flex-start;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px;
   font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-.poster .title{position:relative;z-index:1;font-family:"Bebas Neue",Archivo,sans-serif;font-size:2rem;line-height:1;letter-spacing:.03em;
+.poster .title{font-family:"Bebas Neue",Archivo,sans-serif;font-size:2rem;line-height:1;letter-spacing:.03em;
   text-shadow:0 2px 12px rgba(0,0,0,.45);margin:0;font-weight:400}
-.card-title{font-family:"Bebas Neue",Archivo,sans-serif;font-weight:400;letter-spacing:.04em;
-  font-size:1.85rem;line-height:1.05;margin:0}
 .about{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;
   box-shadow:var(--shadow);line-height:1.65}
 .about p{margin:0 0 12px}.about p:last-child{margin-bottom:0}
@@ -159,7 +154,6 @@ h2{font-family:"Bebas Neue",Archivo,sans-serif;font-weight:400;letter-spacing:.0
 footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);
   font-size:.88rem;line-height:1.65}
 footer a{color:var(--red);font-weight:600}
-@media (min-width:561px) and (max-width:720px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:560px){
   .hero{margin:10px 10px 0;border-radius:18px}
   .hero img{min-height:380px}
@@ -170,14 +164,13 @@ footer a{color:var(--red);font-weight:600}
   .card{width:100%;max-width:420px;margin:0 auto}
   .poster{padding:16px}
   .poster .title{font-size:2.3rem}
-  .card-title{font-size:2rem}
   .card-body{padding:16px}
   .watch{min-height:52px;font-size:1rem;padding:12px 10px}
   /* Release rows: large poster left, title on top, date + status below it */
-  .rel{display:grid;grid-template-columns:118px minmax(0,1fr);
+  .rel{display:grid;grid-template-columns:104px minmax(0,1fr);
     grid-template-areas:"poster main" "poster date" "poster when";
     column-gap:14px;row-gap:8px;align-items:center;padding:14px}
-  .rel-poster-wrap{grid-area:poster;align-self:center;width:118px}
+  .rel-poster{grid-area:poster;align-self:center;width:104px;height:156px;border-radius:12px}
   .rel-main{grid-area:main}
   .rel-main b{font-size:1.22rem}
   .datebox{grid-area:date;justify-self:start;display:flex;align-items:baseline;gap:6px;
@@ -187,8 +180,8 @@ footer a{color:var(--red);font-weight:600}
   .when{grid-area:when;justify-self:start;font-size:.78rem;padding:6px 10px}
 }
 @media (max-width:380px){
-  .rel{grid-template-columns:100px minmax(0,1fr);column-gap:12px;padding:12px}
-  .rel-poster-wrap{width:100px}
+  .rel{grid-template-columns:88px minmax(0,1fr);column-gap:12px;padding:12px}
+  .rel-poster{width:88px;height:132px}
   .rel-main b{font-size:1.12rem}
   .when{font-size:.74rem;padding:5px 9px}
   .datebox{padding:5px 8px}
@@ -428,12 +421,8 @@ var POSTER_DATA = {
 function posterImg(title, cls){
   var slug = POSTERS[title];
   if (!slug || !POSTER_DATA[slug]) return "";
-  var src = POSTER_DATA[slug];
-  var bg = '<img class="poster-bg" src="' + src + '" alt="" aria-hidden="true" loading="lazy" onerror="this.remove()">';
-  var main = '<img class="' + (cls || "poster-main") + '" src="' + src + '" alt="' +
+  return '<img class="' + cls + '" src="' + POSTER_DATA[slug] + '" alt="' +
     esc(title) + ' movie poster" loading="lazy" onerror="this.remove()">';
-  if (cls === "rel-poster") return '<span class="rel-poster-wrap">' + bg + main + '</span>';
-  return bg + main;
 }
 
 var LANGS = ["Ellam","Malayalam","Tamil","Telugu","Hindi","Kannada","English"];
@@ -467,14 +456,12 @@ function render(){
   });
   grid.innerHTML = list.map(function(m, i){
     var p = PLATFORMS[m.plat];
-    var art = posterImg(m.t, "");
     return '<article class="card">' +
-      '<div class="poster c' + ((i % 8) + 1) + '">' +
-      (art || '<span class="lang">' + esc(m.lang) + '</span><h3 class="title">' + esc(m.t) + '</h3>') +
-      '</div>' +
+      '<div class="poster c' + ((i % 8) + 1) + '">' + posterImg(m.t, "") +
+      '<span class="lang">' + esc(m.lang) + '</span>' +
+      '<h3 class="title">' + esc(m.t) + '</h3></div>' +
       '<div class="card-body">' +
-      '<h3 class="card-title">' + esc(m.t) + '</h3>' +
-      '<div class="meta">' + esc(m.lang) + (m.y ? " · " + m.y : "") + " · " + esc(m.genre) + " · " + esc(m.plat) + '</div>' +
+      '<div class="meta">' + (m.y ? m.y + " · " : "") + esc(m.genre) + " · " + esc(m.plat) + '</div>' +
       '<p class="note">' + esc(m.note) + '</p>' +
       '<a class="watch" href="' + p.url + '" target="_blank" rel="noopener">' + esc(m.plat) + '-il kaanu ↗</a>' +
       '</div></article>';
