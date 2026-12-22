@@ -1260,6 +1260,63 @@ function nativeShare(title, text){
     text: text.replace(/\nhttps:\/\/mallutalkieskabeer\.github\.io\/$/, ""), url: SITE_URL});
   if (p && p.catch) p.catch(function(){});
 }
+/* ---- Share the movie's own poster photo + caption (like WhatsApp photo
+   messages: full poster on top, update text below), not the generic
+   site preview. The poster file is prepared when the detail panel opens
+   so the tap itself can call navigator.share straight away.
+   HD: the ORIGINAL poster file is shared byte-for-byte — first choice is
+   the full-size asset (assets/posters/<slug>.jpg), otherwise the exact
+   bytes of the in-page poster. No canvas, no recompression, no
+   downscaling and no fake upscaling, so quality never drops. ---- */
+var detailPosterSlug = "";
+var detailPosterFile = null;
+function posterFileFromDataUri(slug){
+  var uri = POSTER_DATA[slug];
+  if (!uri) return null;
+  var comma = uri.indexOf(",");
+  var mime = (uri.slice(5, comma).split(";")[0]) || "image/jpeg";
+  var bin = atob(uri.slice(comma + 1));
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new File([bytes], slug + ".jpg", {type: mime});
+}
+function prepareDetailPosterFile(slug){
+  detailPosterSlug = slug || "";
+  detailPosterFile = null;
+  if (!slug || !navigator.share || !navigator.canShare) return;
+  /* Instant fallback from the in-page poster, upgraded to the original
+     full-size asset file as soon as it loads. */
+  try { detailPosterFile = posterFileFromDataUri(slug); } catch (e) { detailPosterFile = null; }
+  if (window.fetch){
+    fetch("assets/posters/" + slug + ".jpg").then(function(res){
+      if (!res.ok) throw new Error("no asset");
+      var type = res.headers.get("content-type") || "";
+      if (type && type.indexOf("image/") !== 0) throw new Error("not an image");
+      return res.blob();
+    }).then(function(blob){
+      if (detailPosterSlug !== slug || !blob || !blob.size) return;
+      detailPosterFile = new File([blob], slug + ".jpg",
+        {type: blob.type || "image/jpeg"});
+    }).catch(function(){ /* keep the in-page poster file */ });
+  }
+}
+function canSharePosterFile(){
+  if (!detailPosterFile || !navigator.share || !navigator.canShare) return false;
+  try { return navigator.canShare({files: [detailPosterFile]}); }
+  catch (e) { return false; }
+}
+/* Returns true when the poster photo + caption share sheet was opened
+   (user then picks WhatsApp / Telegram in the sheet). Caption keeps the
+   site link inside the text, exactly like the screenshot. */
+function shareDetailPoster(){
+  if (!canSharePosterFile()) return false;
+  try {
+    var p = navigator.share({title: detailShareTitle,
+      text: detailShareText, files: [detailPosterFile]});
+    if (p && p.catch) p.catch(function(){});
+    return true;
+  } catch (e) { return false; }
+}
 if (navigator.share){
   document.querySelectorAll(".js-share-site").forEach(function(b){
     b.hidden = false;
@@ -1269,9 +1326,19 @@ if (navigator.share){
   if (detailShareBtn){
     detailShareBtn.hidden = false;
     detailShareBtn.addEventListener("click", function(){
-      nativeShare(detailShareTitle, detailShareText);
+      if (!shareDetailPoster()) nativeShare(detailShareTitle, detailShareText);
     });
   }
+  /* WhatsApp / Telegram buttons: share poster photo + caption when the
+     phone supports file sharing; otherwise the wa.me / t.me text link
+     (with the site preview image) opens as before. */
+  ["detailWhatsApp", "detailTelegram"].forEach(function(id){
+    var a = document.getElementById(id);
+    if (!a) return;
+    a.addEventListener("click", function(e){
+      if (shareDetailPoster()) e.preventDefault();
+    });
+  });
 }
 
 /* ---- Movie details panel ---- */
@@ -1367,6 +1434,7 @@ function openDetail(kind, idx, trigger){
   else { watch.style.display = "none"; noWatch.textContent = d.noWatch; noWatch.hidden = false; }
   detailShareTitle = d.title + " \u2014 Mallu Talkies";
   detailShareText = d.shareText || SITE_SHARE_TEXT;
+  prepareDetailPosterFile(slug && POSTER_DATA[slug] ? slug : "");
   document.getElementById("detailWhatsApp").href = whatsAppUrl(detailShareText);
   document.getElementById("detailTelegram").href = telegramUrl(detailShareText);
   lastTrigger = trigger || null;
