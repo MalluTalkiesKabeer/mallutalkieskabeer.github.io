@@ -136,6 +136,61 @@ h2 span{color:var(--yellow)}
 .watch:active{transform:scale(.98)}
 .empty{display:none;text-align:center;padding:40px 16px;color:var(--muted);font-size:1.02rem;line-height:1.65}
 
+/* Up Next hero + countdown (reference model) */
+.upnext{margin-top:22px;background:linear-gradient(135deg,#1d1a10,#17171b 55%);border:1.5px solid #3a3212;
+  border-radius:22px;padding:20px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start}
+.upnext[hidden]{display:none}
+.upnext-poster{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:14px;background:var(--surface2);display:block}
+.upnext-kicker{color:var(--yellow);font-weight:800;font-size:.8rem;letter-spacing:.09em;text-transform:uppercase}
+.upnext h2{margin:4px 0 2px;font-size:clamp(1.75rem,6vw,3.2rem);overflow-wrap:break-word}
+.upnext-meta{color:var(--muted);font-weight:700;line-height:1.5}
+.upnext-info{color:var(--muted);line-height:1.55;margin:6px 0 0}
+.countdown{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.cd-box{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:14px;min-width:72px;
+  padding:10px 8px;text-align:center}
+.cd-box b{display:block;font-family:"Bebas Neue",Archivo,sans-serif;font-weight:400;font-size:2rem;line-height:1;color:var(--yellow)}
+.cd-box span{color:var(--muted);font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.upnext-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.upnext-actions .watch{margin-top:0}
+.btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+  border:1.5px solid var(--yellow);color:var(--yellow);background:transparent;text-decoration:none;
+  font-weight:800;border-radius:999px;padding:10px 16px;font-size:.96rem;cursor:pointer}
+.btn-outline:active{transform:scale(.98)}
+.upnext-same{color:var(--muted);font-size:.9rem;line-height:1.6;margin:14px 0 0}
+.upnext-same button{background:none;border:0;padding:0;color:var(--ink);font-weight:700;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;font-size:.9rem}
+
+/* Month groups */
+.month-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:34px 0 2px;
+  border-top:1px solid var(--line);padding-top:22px}
+.month-head h3{font-family:"Bebas Neue",Archivo,sans-serif;font-weight:400;letter-spacing:.05em;
+  font-size:clamp(1.7rem,4.5vw,2.3rem);margin:0}
+.month-head h3 span{color:var(--yellow)}
+.month-n{background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-weight:800;
+  font-size:.82rem;border-radius:999px;padding:4px 11px;white-space:nowrap}
+.month-sub{color:var(--muted);margin:4px 0 0;line-height:1.55}
+.card-info{color:var(--muted);font-size:.88rem;line-height:1.45;margin:5px 2px 0}
+.card-actions{margin-top:11px;display:flex}
+.card-actions .btn-outline{flex:1;min-height:42px;font-size:.92rem;padding:9px 8px}
+
+/* FAQ / guide */
+.faq{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 18px}
+.faq summary{cursor:pointer;font-weight:800;padding:14px 0;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:right;color:var(--yellow);font-size:1.2rem;line-height:1}
+.faq details[open ] summary::after{content:"\2212"}
+.faq details p{color:var(--muted);line-height:1.65;margin:0 0 16px}
+.detail-actions{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.detail-actions .watch{margin-top:0}
+.detail-trailer{min-height:52px;font-size:1.02rem}
+@media (max-width:640px){
+  .upnext{grid-template-columns:104px minmax(0,1fr);gap:14px;padding:16px;border-radius:18px}
+  .cd-box{min-width:60px;padding:8px 6px}
+  .cd-box b{font-size:1.6rem}
+  .upnext-actions .watch,.upnext-actions .btn-outline{flex:1 1 auto}
+}
+
 /* Platform links */
 .platforms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:16px}
 .plat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;
@@ -181,7 +236,7 @@ footer a{color:#ffd34d;font-weight:600}
 .detail-note{line-height:1.6;margin:0;font-size:1.02rem}
 .detail-watch{margin-top:auto;min-height:52px;font-size:1.02rem}
 .detail-nowatch{background:var(--surface2);border:1px solid var(--line);border-radius:14px;
-  padding:14px 16px;line-height:1.55;margin-top:auto}
+  padding:14px 16px;line-height:1.55}
 .detail-close-x{position:absolute;top:14px;right:14px;z-index:3;width:46px;height:46px;border-radius:999px;
   border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.6);color:#fff;font-size:1.35rem;line-height:1;
   cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -312,9 +367,9 @@ body.splash-on{overflow:hidden}
 <main class="wrap">
 
   <div class="intro">
-    <p>Malayalam, Tamil, Telugu, Hindi, Kannada, English — ella language movies-inteyum
-    <strong>release date</strong>-um, evide <strong>legal aayi kaanam</strong> ennum ivide kandupidikkaam.
-    Aadyam category select cheyyu, poster tap cheythaal ella details-um kaanam.</p>
+    <p>Upcoming <strong>theatre and OTT releases</strong> in Malayalam, Tamil, Telugu, Hindi,
+    Kannada and English — month by month, with a live countdown, official
+    <strong>trailer links</strong> and where to watch legally. Tap a poster for full details.</p>
   </div>
 
   <div class="cat-tabs" role="group" aria-label="Movie category">
@@ -340,6 +395,8 @@ body.splash-on{overflow:hidden}
     <p class="count" id="count"></p>
   </div>
 
+  <section class="upnext" id="upnext" aria-label="Up next" hidden></section>
+
   <section id="releases" aria-label="Release dates">
     <div class="rel-head">
       <h2 id="relTitle">OTT Movies <span>— Release Dates</span></h2>
@@ -347,17 +404,8 @@ body.splash-on{overflow:hidden}
     </div>
     <p class="sub" id="relSub">New OTT releases in all languages. Use the language filter above.</p>
 
-    <div id="ottBlock">
-      <h3 class="rel-sub">OTT Releases</h3>
-      <div class="grid" id="ottReleases"></div>
-      <div class="empty" id="ottEmpty">No OTT releases match this search / language.<br>Try selecting &ldquo;All&rdquo; above.</div>
-    </div>
-
-    <div id="theatreBlock" hidden>
-      <h3 class="rel-sub">Theatre Releases</h3>
-      <div class="grid" id="theatreReleases"></div>
-      <div class="empty" id="theatreEmpty">No theatre releases match this search / language.<br>Try selecting &ldquo;All&rdquo; above.</div>
-    </div>
+    <div id="releaseGroups"></div>
+    <div class="empty" id="relEmpty">No releases match this search / language.<br>Try selecting &ldquo;All&rdquo; above.</div>
 
     <p class="rel-note" id="relNote">Tap a poster to see full details; the OTT button is inside.</p>
   </section>
@@ -379,15 +427,44 @@ body.splash-on{overflow:hidden}
     <div class="platforms" id="platforms"></div>
   </section>
 
-  <h2>Engane <span>Kaanam?</span></h2>
-  <p class="sub">Moonu step mathram.</p>
-  <div class="steps">
-    <div class="step"><div class="n">1</div><b>Category select cheyyu</b>
-      <p>OTT Movies allengil Theatre Movies select cheyyuka, pinne search / language filter upayogikkuka.</p></div>
-    <div class="step"><div class="n">2</div><b>Poster / button tap cheyyu</b>
-      <p>Poster tap cheythaal details, button tap cheythaal official OTT website open aavum.</p></div>
-    <div class="step"><div class="n">3</div><b>Avide search cheyyu</b>
-      <p>OTT site-il movie peru type cheythu play cheyyu. Subscription chodichaal plan edukkanam.</p></div>
+  <h2>Guide <span>&amp; FAQ</span></h2>
+  <p class="sub">How Mallu Talkies works, in simple words.</p>
+  <div class="faq">
+    <details open>
+      <summary>How do I watch a movie from here?</summary>
+      <p>1) Select <strong>OTT Movies</strong> or <strong>Theatre Movies</strong> at the top.
+      2) Search or pick a language. 3) Tap a poster to see full details, then tap the
+      OTT button to open the official website and search for the movie there.
+      Some movies need a subscription, some are free.</p>
+    </details>
+    <details>
+      <summary>Are the trailer and OTT links official?</summary>
+      <p>Yes. Trailer buttons open the official trailer or teaser on YouTube — uploaded by
+      the makers, the music label or the OTT platform itself. OTT buttons open only the
+      official websites: Sun NXT, JioHotstar, Prime Video, SonyLIV, Netflix, ManoramaMAX
+      and ZEE5. No pirated links, ever.</p>
+    </details>
+    <details>
+      <summary>Why do some movies have no trailer button?</summary>
+      <p>Because the makers have not released an official trailer or teaser yet, or we
+      could not verify an official upload. We never add fan-made or re-uploaded videos.
+      The button appears here once the official trailer is out.</p>
+    </details>
+    <details>
+      <summary>What does &ldquo;Expected soon, date to come&rdquo; mean?</summary>
+      <p>Those movies have an expected release date, but the makers have not locked it yet.
+      The date can move, so confirm in the theatre app before booking tickets.</p>
+    </details>
+    <details>
+      <summary>Can release dates change?</summary>
+      <p>Yes — theatre and OTT dates sometimes move at the last minute. Dates here were
+      checked on 22 Dec 2026. Always confirm in the app or theatre listing before you plan.</p>
+    </details>
+    <details>
+      <summary>Which languages are covered?</summary>
+      <p>Malayalam, Tamil, Telugu, Hindi, Kannada and English. Use the language row at
+      the top to see only the movies you want.</p>
+    </details>
   </div>
 
   <h2>Mallu Talkies <span>— Kabeer</span></h2>
@@ -405,8 +482,8 @@ body.splash-on{overflow:hidden}
   </div>
 
   <footer>
-    Movie details check cheythathu 22 Dec 2026. Release dates-um OTT availability-um maaram;
-    kaanunnathinu munpu app/site-il confirm cheyyu.<br>
+    Movie details and official trailer links checked on 22 Dec 2026. Release dates and
+    OTT availability can change; confirm in the app/site before watching.<br>
     Sources:
     <a href="https://www.malayalammovies.in/upcoming-malayalam-movies" target="_blank" rel="noopener">Upcoming Malayalam Movies</a> ·
     <a href="https://www.malayalammovies.in/ott-tracker?lang=malayalam" target="_blank" rel="noopener">Malayalam OTT Release Dates</a> ·
@@ -432,8 +509,11 @@ body.splash-on{overflow:hidden}
       <div class="detail-meta" id="detailMeta"></div>
       <div class="detail-rows" id="detailRows"></div>
       <p class="detail-note" id="detailNote"></p>
-      <a class="watch detail-watch" id="detailWatch" href="#" target="_blank" rel="noopener"></a>
-      <div class="detail-nowatch" id="detailNoWatch" hidden></div>
+      <div class="detail-actions">
+        <a class="btn-outline detail-trailer" id="detailTrailer" href="#" target="_blank" rel="noopener" hidden></a>
+        <a class="watch detail-watch" id="detailWatch" href="#" target="_blank" rel="noopener"></a>
+        <div class="detail-nowatch" id="detailNoWatch" hidden></div>
+      </div>
       <button type="button" class="detail-back" id="detailBack">&larr; Back</button>
     </div>
   </div>
@@ -535,6 +615,41 @@ var OTT_RELEASES = [
   {"t": "Haiwaan", "date": "2026-12-25", "lang": "Hindi", "plat": "SonyLIV", "info": "Christmas OTT release"},
   {"t": "Mayan: Chapter 1", "date": "2026-12-31", "lang": "Malayalam", "plat": "JioHotstar", "info": ""}
 ];
+
+/* Official trailer / teaser links on YouTube (makers, music label or OTT
+   platform channels only), verified 22 Dec 2026. Titles with no verified
+   official trailer yet simply get no button. */
+var TRAILERS = {
+  "Avengers: Doomsday": {url:"https://www.youtube.com/embed/Wb8Tq_HD4E8", label:"Watch Trailer"},
+  "Athimanoharam": {url:"https://www.youtube.com/watch?v=OE0tIlx6smE", label:"Watch Trailer"},
+  "Moonwalk": {url:"https://youtu.be/c1YVm3jHwGI", label:"Watch Trailer"},
+  "Dada": {url:"https://www.youtube.com/watch?v=xxscwO4JyFQ", label:"Watch Trailer"},
+  "King": {url:"https://www.youtube.com/watch?v=ICA0FzFn1eE", label:"Watch Trailer"},
+  "Anna From Mexico": {url:"https://www.youtube.com/watch?v=iR4BZa1fneQ", label:"Watch Trailer"},
+  "Jumanji: Open World": {url:"https://www.youtube.com/watch?v=SLiWA0DIMQw", label:"Watch Trailer"},
+  "Asareeri": {url:"https://www.youtube.com/embed/c55ZgaREpE8", label:"Watch Teaser"},
+  "Father": {url:"https://www.youtube.com/watch?v=kKbXIPSABH8", label:"Watch Teaser"},
+  "Padayaatra": {url:"https://www.youtube.com/embed/Lsp0t5gQjkg", label:"Watch Trailer"},
+  "Golmaal 5": {url:"https://www.youtube.com/embed/-7fRJGnLGL8", label:"Watch Trailer"},
+  "Kaaka": {url:"https://www.youtube.com/embed/qJQU9mZugZM", label:"Watch Glimpse"},
+  "Daiji": {url:"https://www.youtube.com/watch?v=DNIIyoj5YxM", label:"Watch Teaser"},
+  "Harivarasanam": {url:"https://www.youtube.com/embed/3yIDhy8KWbY", label:"Watch Teaser"},
+  "Love & War": {url:"https://www.youtube.com/embed/Tu2Akm0mWTM", label:"Watch Trailer"},
+  "Operation Tral": {url:"https://www.youtube.com/embed/AgiR798L_bQ", label:"Watch Teaser"},
+  "Ayogya 2": {url:"https://www.youtube.com/embed/kzq4Kd15Ezw", label:"Watch Trailer"},
+  "The Further Mis-Adventures of Cliff Booth": {url:"https://www.youtube.com/embed/RjEZaUBbUvU", label:"Watch Trailer"},
+  "Hail Mary": {url:"https://www.youtube.com/watch?v=aN_zMI9v20A", label:"Watch Trailer"},
+  "Merikutty Joseph Case": {url:"https://www.youtube.com/embed/28wd1VrTU5U", label:"Watch Teaser"},
+  "Udumbanchola Vision": {url:"https://www.youtube.com/embed/zi7-R7kiUHk", label:"Watch Trailer"},
+  "Once More": {url:"https://www.youtube.com/embed/OcE1ueFCPfY", label:"Watch Trailer"},
+  "Adhure Hum Adhure Tum": {url:"https://www.youtube.com/embed/M2wxzsMf7Fw", label:"Watch Trailer"},
+  "Bachelor Party D'eux": {url:"https://www.youtube.com/embed/eJMQsl2a2Ds", label:"Watch Trailer"},
+  "Cosmic Samson": {url:"https://www.youtube.com/embed/EA-a7RR-7DY", label:"Watch Trailer"},
+  "Aakasamlo Oka Tara": {url:"https://www.youtube.com/embed/hXPXHfgHvzU", label:"Watch Trailer"},
+  "Vrushakarma": {url:"https://www.youtube.com/embed/R3AzRsIqxb0", label:"Watch Trailer"},
+  "Haiwaan": {url:"https://www.youtube.com/embed/eeWKMGPA0FE", label:"Watch Trailer"},
+  "Mayan: Chapter 1": {url:"https://www.youtube.com/watch?v=Y488C2KfdmQ", label:"Watch Trailer"}
+};
 
 /* Official/public poster artwork */
 var POSTERS = {"Athimanoharam": "athimanoharam", "Asareeri": "asareeri", "Padayaatra": "padayaatra", "Happiloop": "happiloop", "Picnic": "picnic", "Harivarasanam": "harivarasanam", "Operation Tral": "operation-tral", "Hello Dear": "hello-dear", "TikiTaka": "tikitaka", "Mela": "mela", "Ottakkomban": "ottakomban", "Hail Mary": "hail-mary", "Merikutty Joseph Case": "merikutty-joseph-case", "Bachelor Party D'eux": "bachelor-party-deux", "Cosmic Samson": "cosmic-samson", "Mayan: Chapter 1": "mayan-chapter-1", "Udumbanchola Vision": "udumbanchola-vision", "Mayavi": "mayavi", "Manjummel Boys": "manjummel-boys", "Aavesham": "aavesham", "Bramayugam": "bramayugam", "Premalu": "premalu", "Aadujeevitham": "aadujeevitham", "Kishkindha Kaandam": "kishkindha-kaandam", "Thudarum": "thudarum", "Marco": "marco", "2018": "2018", "Drishyam": "drishyam", "Premam": "premam", "Painkili": "painkili", "Guruvayoor Ambalanadayil": "guruvayoor-ambalanadayil", "Haal": "haal", "Vadam": "vadam", "My Lord": "my-lord", "Sathi Leelavathi": "sathi-leelavathi", "Salaar": "salaar", "The Rise of Ashoka": "rise-of-ashoka", "12th Fail": "12th-fail", "Brahmastra": "brahmastra", "Titanic": "titanic", "Avatar: The Way of Water": "avatar-way-of-water", "Dune": "dune", "Avengers: Doomsday": "avengers-doomsday", "Moonwalk": "moonwalk", "Dada": "dada", "King": "king", "Anna From Mexico": "anna-from-mexico", "Jumanji: Open World": "jumanji-open-world", "Father": "father", "Golmaal 5": "golmaal-5", "January 12 Vidudala": "january-12-vidudala", "Kaaka": "kaaka", "Pocket Novel": "pocket-novel", "Daiji": "daiji", "Love & War": "love-and-war", "Inji Vellam": "inji-vellam", "Ayogya 2": "ayogya-2", "The Further Mis-Adventures of Cliff Booth": "cliff-booth", "Once More": "once-more", "Adhure Hum Adhure Tum": "adhure-hum-adhure-tum", "Aakasamlo Oka Tara": "aakasamlo-oka-tara", "Vrushakarma": "vrushakarma", "Haiwaan": "haiwaan", "Jailer": "jailer", "Leo": "leo", "Amaran": "amaran", "Vikram": "vikram", "Pushpa 2: The Rule": "pushpa-2", "Kalki 2898 AD": "kalki-2898-ad", "RRR": "rrr", "Devara: Part 1": "devara", "Jawan": "jawan", "Pathaan": "pathaan", "Stree 2": "stree-2", "Animal": "animal", "K.G.F: Chapter 2": "kgf-chapter-2", "Kantara": "kantara", "777 Charlie": "777-charlie", "Kirik Party": "kirik-party", "Avengers: Endgame": "avengers-endgame", "Oppenheimer": "oppenheimer", "Interstellar": "interstellar"};
@@ -723,42 +838,144 @@ function whenLabel(iso){
   return {text:"After " + days + " days", done:false};
 }
 
+function trailerBtn(title){
+  var t = TRAILERS[title];
+  if (!t) return "";
+  return '<div class="card-actions"><a class="btn-outline" href="' + t.url +
+    '" target="_blank" rel="noopener" aria-label="' + esc(t.label) + ' — ' + esc(title) +
+    ' (official, YouTube)">\u25B6 ' + esc(t.label) + '</a></div>';
+}
+
 function releaseCard(r, kind, idx, i){
   var w = whenLabel(r.date);
-  var meta = fmtDate(r.date) + (r.expected ? " *" : "") +
-    (kind === "ott" ? " · " + esc(r.plat) : "");
+  var meta = (r.expected ? "Expected: " : "") + fmtDate(r.date) + (r.expected ? " *" : "") +
+    (kind === "ott" ? " \u00B7 " + esc(r.plat) : "");
+  var info = (r.info || "").replace(/ \u00B7 Expected date\*$/, "");
   return '<article class="card" tabindex="0" role="button" aria-haspopup="dialog" data-kind="' + kind +
     '" data-idx="' + idx + '" aria-label="' + esc(r.t) + ' view details">' +
     posterWrap(r.t, r.lang, i) +
     '<div class="card-title">' + esc(r.t) + '</div>' +
     '<div class="card-meta">' + meta + '<br><span class="status' + (w.done ? " done" : "") + '">' + w.text + '</span></div>' +
+    (info ? '<p class="card-info">' + esc(info) + '</p>' : "") +
+    trailerBtn(r.t) +
     '</article>';
 }
 
-function renderReleases(){
-  var th = THEATRE_RELEASES.map(function(r, idx){ return {r:r, idx:idx}; }).filter(function(e){
-    return matches(e.r.lang, e.r.t + " " + e.r.lang + " " + e.r.info);
-  });
-  document.getElementById("theatreReleases").innerHTML =
-    th.map(function(e, i){ return releaseCard(e.r, "theatre", e.idx, i); }).join("");
-  document.getElementById("theatreEmpty").style.display = th.length ? "none" : "block";
+var MONTHS_FULL = ["January","February","March","April","May","June","July",
+  "August","September","October","November","December"];
+var heroTarget = null;
 
-  var ot = OTT_RELEASES.map(function(r, idx){ return {r:r, idx:idx}; }).filter(function(e){
-    return matches(e.r.lang, e.r.t + " " + e.r.lang + " " + e.r.plat + " " + (e.r.info || ""));
-  });
-  document.getElementById("ottReleases").innerHTML =
-    ot.map(function(e, i){ return releaseCard(e.r, "ott", e.idx, i); }).join("");
-  document.getElementById("ottEmpty").style.display = ot.length ? "none" : "block";
-  return {theatre: th.length, ott: ot.length};
+function activeReleases(){
+  var list = activeCat === "theatre" ? THEATRE_RELEASES : OTT_RELEASES;
+  var kind = activeCat === "theatre" ? "theatre" : "ott";
+  return list.map(function(r, idx){ return {r:r, idx:idx, kind:kind}; }).filter(function(e){
+    return matches(e.r.lang, e.r.t + " " + e.r.lang + " " +
+      (e.r.plat || "") + " " + (e.r.info || ""));
+  }).sort(function(a, b){ return a.r.date < b.r.date ? -1 : (a.r.date > b.r.date ? 1 : 0); });
 }
+
+function monthGroupHTML(title, sub, entries){
+  var n = entries.length;
+  return '<div class="month-head"><h3>' + title + '</h3>' +
+    '<span class="month-n">' + n + (n === 1 ? " film" : " films") + '</span></div>' +
+    (sub ? '<p class="month-sub">' + sub + '</p>' : "") +
+    '<div class="grid">' +
+    entries.map(function(e, i){ return releaseCard(e.r, e.kind, e.idx, i); }).join("") +
+    '</div>';
+}
+
+function renderReleases(){
+  var entries = activeReleases();
+  var dated = entries.filter(function(e){ return !e.r.expected; });
+  var expected = entries.filter(function(e){ return e.r.expected; });
+  var groups = [], byKey = {};
+  dated.forEach(function(e){
+    var key = e.r.date.slice(0, 7);
+    if (!byKey[key]){ byKey[key] = []; groups.push(key); }
+    byKey[key].push(e);
+  });
+  var html = groups.map(function(key){
+    var y = key.slice(0, 4), m = +key.slice(5, 7);
+    return monthGroupHTML("Releasing in <span>" + MONTHS_FULL[m - 1] + " " + y + "</span>",
+      "", byKey[key]);
+  }).join("");
+  if (expected.length){
+    html += monthGroupHTML("Expected soon, <span>date to come</span>",
+      "Expected dates only \u2014 the makers have not locked them yet, so they can move.",
+      expected);
+  }
+  document.getElementById("releaseGroups").innerHTML = html;
+  document.getElementById("relEmpty").style.display = entries.length ? "none" : "block";
+  renderUpNext(entries);
+  return {count: entries.length};
+}
+
+/* ---- Up Next hero with live countdown ---- */
+function renderUpNext(entries){
+  var box = document.getElementById("upnext");
+  var today = new Date(); today.setHours(0,0,0,0);
+  var upcoming = entries.filter(function(e){ return relDate(e.r.date) >= today; });
+  if (!upcoming.length){ box.hidden = true; box.innerHTML = ""; heroTarget = null; return; }
+  var first = upcoming[0], r = first.r;
+  var sameDay = upcoming.filter(function(e){ return e.r.date === r.date && e !== first; });
+  heroTarget = relDate(r.date);
+  var slug = POSTERS[r.t];
+  var poster = (slug && POSTER_DATA[slug])
+    ? '<img class="upnext-poster" src="' + POSTER_DATA[slug] + '" alt="' + esc(r.t) + ' movie poster">'
+    : '<div class="upnext-poster poster-fallback c1" style="position:relative">' + esc(r.t) + '</div>';
+  var info = (r.info || "").replace(/ \u00B7 Expected date\*$/, "");
+  var t = TRAILERS[r.t];
+  var actions = "";
+  if (t) actions += '<a class="watch" href="' + t.url + '" target="_blank" rel="noopener">\u25B6 ' + esc(t.label) + '</a>';
+  if (first.kind === "ott") actions += '<a class="btn-outline" href="' + PLATFORMS[r.plat].url +
+    '" target="_blank" rel="noopener">Watch on ' + esc(r.plat) + ' \u2197</a>';
+  actions += '<button type="button" class="btn-outline" data-kind="' + first.kind +
+    '" data-idx="' + first.idx + '">Full details</button>';
+  var same = "";
+  if (sameDay.length){
+    same = '<p class="upnext-same">+ ' + sameDay.length + ' more releasing the same day: ' +
+      sameDay.map(function(e){
+        return '<button type="button" data-kind="' + e.kind + '" data-idx="' + e.idx + '">' +
+          esc(e.r.t) + '</button>';
+      }).join(" \u00B7 ") + '</p>';
+  }
+  box.innerHTML = poster +
+    '<div><div class="upnext-kicker">Up next \u00B7 ' +
+      (first.kind === "ott" ? "OTT Movies" : "Theatre Movies") + '</div>' +
+    '<h2>' + esc(r.t) + '</h2>' +
+    '<div class="upnext-meta">' + fmtDate(r.date) + ' \u00B7 ' + esc(r.lang) +
+      (first.kind === "ott" ? ' \u00B7 ' + esc(r.plat) : ' \u00B7 In theatres') +
+      ' \u00B7 <span style="color:var(--yellow)">' + whenLabel(r.date).text + '</span></div>' +
+    (info ? '<p class="upnext-info">' + esc(info) + '</p>' : "") +
+    '<div class="countdown" aria-label="Countdown to release">' +
+      '<div class="cd-box"><b id="cdD">0</b><span>Days</span></div>' +
+      '<div class="cd-box"><b id="cdH">0</b><span>Hours</span></div>' +
+      '<div class="cd-box"><b id="cdM">0</b><span>Mins</span></div>' +
+      '<div class="cd-box"><b id="cdS">0</b><span>Secs</span></div></div>' +
+    '<div class="upnext-actions">' + actions + '</div>' + same + '</div>';
+  box.hidden = false;
+  tickCountdown();
+}
+
+function tickCountdown(){
+  if (!heroTarget) return;
+  var d = document.getElementById("cdD"); if (!d) return;
+  var diff = Math.max(0, heroTarget - new Date());
+  var sec = Math.floor(diff / 1000);
+  d.textContent = Math.floor(sec / 86400);
+  document.getElementById("cdH").textContent = Math.floor(sec % 86400 / 3600);
+  document.getElementById("cdM").textContent = Math.floor(sec % 3600 / 60);
+  document.getElementById("cdS").textContent = sec % 60;
+}
+window.setInterval(tickCountdown, 1000);
 
 function renderAll(){
   var rel = renderReleases();
   var mov = renderMovies();
   var langLabel = activeLang === "All" ? "All languages" : activeLang;
   document.getElementById("count").textContent = activeCat === "theatre"
-    ? "Theatre Movies · " + langLabel + " · " + rel.theatre + " theatre releases shown"
-    : "OTT Movies · " + langLabel + " · " + rel.ott + " OTT releases · " + mov + " movies shown";
+    ? "Theatre Movies · " + langLabel + " · " + rel.count + " theatre releases shown"
+    : "OTT Movies · " + langLabel + " · " + rel.count + " OTT releases · " + mov + " movies shown";
 }
 
 /* ---- Main category tabs: OTT Movies / Theatre Movies ---- */
@@ -769,19 +986,17 @@ function setCategory(cat){
   document.getElementById("catTheatre").setAttribute("aria-pressed", isOtt ? "false" : "true");
   document.getElementById("catOttN").textContent = MOVIES.length + OTT_RELEASES.length;
   document.getElementById("catTheatreN").textContent = THEATRE_RELEASES.length;
-  document.getElementById("ottBlock").hidden = !isOtt;
-  document.getElementById("theatreBlock").hidden = isOtt;
   document.getElementById("movies").hidden = !isOtt;
   document.getElementById("ott").hidden = !isOtt;
   document.getElementById("relTitle").innerHTML = isOtt
     ? 'OTT Movies <span>— Release Dates</span>'
     : 'Theatre Movies <span>— Release Dates</span>';
   document.getElementById("relSub").textContent = isOtt
-    ? "New OTT releases in all languages. Use the language filter above."
-    : "New theatre releases in all languages. Use the language filter above.";
+    ? "OTT releases grouped by month, in all languages. Use the language filter above."
+    : "Theatre releases grouped by month, in all languages. Use the language filter above.";
   document.getElementById("relNote").textContent = isOtt
-    ? "Tap a poster to see full details; the OTT button is inside."
-    : "* Expected date — it may change if the makers move it. Confirm in the theatre app before booking tickets. Tap a poster to see full details.";
+    ? "Tap a poster to see full details; the OTT button is inside. Trailer buttons open the official trailer on YouTube."
+    : "* Expected date — it may change if the makers move it. Confirm in the theatre app before booking tickets. Trailer buttons open the official trailer on YouTube.";
   renderChips();
   renderAll();
 }
@@ -840,6 +1055,10 @@ function openDetail(kind, idx, trigger){
     d.watchText = "Watch on " + o.plat + " ↗"; d.watchUrl = PLATFORMS[o.plat].url;
   } else return;
 
+  var tr = TRAILERS[d.title];
+  var trailerEl = document.getElementById("detailTrailer");
+  if (tr){ trailerEl.href = tr.url; trailerEl.textContent = "\u25B6 " + tr.label + " (official, YouTube)"; trailerEl.hidden = false; }
+  else { trailerEl.hidden = true; trailerEl.removeAttribute("href"); }
   var slug = POSTERS[d.title];
   var img = document.getElementById("detailPoster");
   if (slug && POSTER_DATA[slug]){ img.src = POSTER_DATA[slug]; img.alt = d.title + " movie poster"; img.style.display = ""; }
@@ -867,7 +1086,7 @@ function closeDetail(){
 document.addEventListener("click", function(e){
   if (e.target === overlay){ closeDetail(); return; }
   var card = e.target.closest ? e.target.closest("[data-kind]") : null;
-  if (card && !(e.target.closest && e.target.closest(".watch"))){
+  if (card && !(e.target.closest && e.target.closest("a"))){
     openDetail(card.getAttribute("data-kind"), +card.getAttribute("data-idx"), card);
   }
 });
