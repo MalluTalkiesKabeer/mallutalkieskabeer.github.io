@@ -321,7 +321,7 @@ body.splash-on{overflow:hidden}
     <button type="button" class="cat-tab" id="catOtt" aria-pressed="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>
       <span><span class="cat-name">OTT Movies</span>
-      <span class="cat-desc">OTT releases + evide kaanam</span></span>
+      <span class="cat-desc">OTT releases + where to watch</span></span>
       <span class="cat-n" id="catOttN"></span>
     </button>
     <button type="button" class="cat-tab" id="catTheatre" aria-pressed="false">
@@ -334,7 +334,7 @@ body.splash-on{overflow:hidden}
 
   <div class="controls">
     <div class="search">
-      <input id="q" type="search" placeholder="Movie peru search cheyyu… eg: King, Jailer, Mayavi" aria-label="Movie search">
+      <input id="q" type="search" placeholder="Search movies... eg: King" aria-label="Movie search">
     </div>
     <div class="chips" id="chips" role="group" aria-label="Language filter"></div>
     <p class="count" id="count"></p>
@@ -343,39 +343,39 @@ body.splash-on{overflow:hidden}
   <section id="releases" aria-label="Release dates">
     <div class="rel-head">
       <h2 id="relTitle">OTT Movies <span>— Release Dates</span></h2>
-      <span class="updated">Update cheythathu: 22 Dec 2026</span>
+      <span class="updated">Updated: 22 Dec 2026</span>
     </div>
-    <p class="sub" id="relSub">OTT-il puthiya releases ella language-ilum. Language filter mukalil undu.</p>
+    <p class="sub" id="relSub">New OTT releases in all languages. Use the language filter above.</p>
 
     <div id="ottBlock">
       <h3 class="rel-sub">OTT Releases</h3>
       <div class="grid" id="ottReleases"></div>
-      <div class="empty" id="ottEmpty">Ee search / language-il OTT release onnum list-il illa bro.<br>Mukalil &ldquo;All&rdquo; select cheythu nokku.</div>
+      <div class="empty" id="ottEmpty">No OTT releases match this search / language.<br>Try selecting &ldquo;All&rdquo; above.</div>
     </div>
 
     <div id="theatreBlock" hidden>
       <h3 class="rel-sub">Theatre Releases</h3>
       <div class="grid" id="theatreReleases"></div>
-      <div class="empty" id="theatreEmpty">Ee search / language-il theatre release onnum list-il illa bro.<br>Mukalil &ldquo;All&rdquo; select cheythu nokku.</div>
+      <div class="empty" id="theatreEmpty">No theatre releases match this search / language.<br>Try selecting &ldquo;All&rdquo; above.</div>
     </div>
 
-    <p class="rel-note" id="relNote">Poster tap cheythaal ella details-um kaanam; OTT button avide undu.</p>
+    <p class="rel-note" id="relNote">Tap a poster to see full details; the OTT button is inside.</p>
   </section>
 
   <section id="movies" aria-label="Movies">
-    <h2>Movies <span>— Evide Kaanam?</span></h2>
-    <p class="sub">Popular movies ella language-ilum. Button tap cheythaal official OTT website open aavum —
-    avide movie peru search cheythu kaanu. Chila movies-inu subscription venam, chilathu free aayum kittum.</p>
+    <h2>Movies <span>— Where to Watch?</span></h2>
+    <p class="sub">Popular movies in all languages. Tap a button to open the official OTT website,
+    then search for the movie there. Some movies need a subscription, some are free.</p>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty">
-      Aa peru ulla movie ivide illa bro.<br>
-      Thazhe ulla OTT links open cheythu avide search cheyyu.
+      No movie with that name here.<br>
+      Open an OTT link below and search there.
     </div>
   </section>
 
   <section id="ott" aria-label="OTT links">
     <h2>OTT <span>Web Links</span></h2>
-    <p class="sub">Official websites mathram. Link tap cheythu open cheyyu, movie peru search cheyyu.</p>
+    <p class="sub">Official websites only. Tap a link to open it, then search for the movie.</p>
     <div class="platforms" id="platforms"></div>
   </section>
 
@@ -690,12 +690,12 @@ function renderMovies(){
   grid.innerHTML = list.map(function(e, i){
     var m = e.m;
     var p = PLATFORMS[m.plat];
-    return '<article class="card" tabindex="0" role="button" aria-haspopup="dialog" data-kind="movie" data-idx="' + e.idx + '" aria-label="' + esc(m.t) + ' details kaanu">' +
+    return '<article class="card" tabindex="0" role="button" aria-haspopup="dialog" data-kind="movie" data-idx="' + e.idx + '" aria-label="' + esc(m.t) + ' view details">' +
       posterWrap(m.t, m.lang, i) +
       '<div class="card-title">' + esc(m.t) + '</div>' +
       '<div class="card-meta">' + (m.y ? m.y + " · " : "") + esc(m.genre) + " · " + esc(m.plat) + '</div>' +
       '<p class="card-note">' + esc(m.note) + '</p>' +
-      '<a class="watch" href="' + p.url + '" target="_blank" rel="noopener">' + esc(m.plat) + '-il kaanu ↗</a>' +
+      '<a class="watch" href="' + p.url + '" target="_blank" rel="noopener">' + 'Watch on ' + esc(m.plat) + ' ↗</a>' +
       '</article>';
   }).join("");
   document.getElementById("empty").style.display = list.length ? "none" : "block";
@@ -716,10 +716,11 @@ function fmtDate(iso){
 function whenLabel(iso){
   var today = new Date(); today.setHours(0,0,0,0);
   var days = Math.round((relDate(iso) - today) / 86400000);
-  if (days < 0) return {text:"Release aayi", done:true};
-  if (days === 0) return {text:"Innu release!", done:false};
-  if (days === 1) return {text:"Naale release!", done:false};
-  return {text:days + " days kazhinju", done:false};
+  if (days === -1) return {text:"Released yesterday", done:true};
+  if (days < 0) return {text:"Released " + (-days) + " days ago", done:true};
+  if (days === 0) return {text:"Today", done:false};
+  if (days === 1) return {text:"After 1 day", done:false};
+  return {text:"After " + days + " days", done:false};
 }
 
 function releaseCard(r, kind, idx, i){
@@ -727,7 +728,7 @@ function releaseCard(r, kind, idx, i){
   var meta = fmtDate(r.date) + (r.expected ? " *" : "") +
     (kind === "ott" ? " · " + esc(r.plat) : "");
   return '<article class="card" tabindex="0" role="button" aria-haspopup="dialog" data-kind="' + kind +
-    '" data-idx="' + idx + '" aria-label="' + esc(r.t) + ' details kaanu">' +
+    '" data-idx="' + idx + '" aria-label="' + esc(r.t) + ' view details">' +
     posterWrap(r.t, r.lang, i) +
     '<div class="card-title">' + esc(r.t) + '</div>' +
     '<div class="card-meta">' + meta + '<br><span class="status' + (w.done ? " done" : "") + '">' + w.text + '</span></div>' +
@@ -756,8 +757,8 @@ function renderAll(){
   var mov = renderMovies();
   var langLabel = activeLang === "All" ? "All languages" : activeLang;
   document.getElementById("count").textContent = activeCat === "theatre"
-    ? "Theatre Movies · " + langLabel + " · " + rel.theatre + " theatre releases kaanikkunnu"
-    : "OTT Movies · " + langLabel + " · " + rel.ott + " OTT releases · " + mov + " movies kaanikkunnu";
+    ? "Theatre Movies · " + langLabel + " · " + rel.theatre + " theatre releases shown"
+    : "OTT Movies · " + langLabel + " · " + rel.ott + " OTT releases · " + mov + " movies shown";
 }
 
 /* ---- Main category tabs: OTT Movies / Theatre Movies ---- */
@@ -776,11 +777,11 @@ function setCategory(cat){
     ? 'OTT Movies <span>— Release Dates</span>'
     : 'Theatre Movies <span>— Release Dates</span>';
   document.getElementById("relSub").textContent = isOtt
-    ? "OTT-il puthiya releases ella language-ilum. Language filter mukalil undu."
-    : "Theatre-il varunna puthiya padangal ella language-ilum. Language filter mukalil undu.";
+    ? "New OTT releases in all languages. Use the language filter above."
+    : "New theatre releases in all languages. Use the language filter above.";
   document.getElementById("relNote").textContent = isOtt
-    ? "Poster tap cheythaal ella details-um kaanam; OTT button avide undu."
-    : "* Expected date aanu — makers date maattiyaal maaram. Ticket edukku munpu theatre app-il confirm cheyyu. Poster tap cheythaal ella details-um kaanam.";
+    ? "Tap a poster to see full details; the OTT button is inside."
+    : "* Expected date — it may change if the makers move it. Confirm in the theatre app before booking tickets. Tap a poster to see full details.";
   renderChips();
   renderAll();
 }
@@ -793,7 +794,7 @@ function renderPlatforms(){
     var p = PLATFORMS[name];
     return '<a class="plat" href="' + p.url + '" target="_blank" rel="noopener">' +
       '<b>' + esc(name) + '</b><span class="url">' + esc(p.url.replace("https://www.","")) + '</span>' +
-      '<p>' + esc(p.desc) + '</p><div class="go">Website open cheyyu ↗</div></a>';
+      '<p>' + esc(p.desc) + '</p><div class="go">Open website ↗</div></a>';
   }).join("");
 }
 
@@ -814,7 +815,7 @@ function openDetail(kind, idx, trigger){
     d.rows = detailRow("Language", m.lang) + detailRow("Year", m.y ? String(m.y) : "") +
       detailRow("Genre", m.genre) + detailRow("OTT Platform", m.plat);
     d.note = m.note;
-    d.watchText = m.plat + "-il kaanu ↗"; d.watchUrl = PLATFORMS[m.plat].url;
+    d.watchText = "Watch on " + m.plat + " ↗"; d.watchUrl = PLATFORMS[m.plat].url;
   } else if (kind === "theatre"){
     var r = THEATRE_RELEASES[idx]; if (!r) return;
     var w = whenLabel(r.date);
@@ -824,8 +825,8 @@ function openDetail(kind, idx, trigger){
       detailRow("Theatre Release Date", fmtDate(r.date) + (r.expected ? " (Expected*)" : "")) +
       detailRow("Status", w.text);
     d.note = r.info.replace(/ · Expected date\*$/, "");
-    d.noWatch = "Ithu theatre release aanu bro. Ticket edukku munpu theatre app-il date confirm cheyyu." +
-      (r.expected ? " Date expected aanu — makers maattiyaal maaram." : "");
+    d.noWatch = "This is a theatre release. Confirm the date in the theatre app before booking tickets." +
+      (r.expected ? " This is an expected date — it may change." : "");
   } else if (kind === "ott"){
     var o = OTT_RELEASES[idx]; if (!o) return;
     var ow = whenLabel(o.date);
@@ -835,8 +836,8 @@ function openDetail(kind, idx, trigger){
       detailRow("OTT Release Date", fmtDate(o.date)) +
       detailRow("Status", ow.text) + detailRow("OTT Platform", o.plat) +
       detailRow("Cast / Info", o.info || "");
-    d.note = (o.info ? o.info + ". " : "") + o.plat + "-il " + fmtDate(o.date) + " muthal kaanam.";
-    d.watchText = o.plat + "-il kaanu ↗"; d.watchUrl = PLATFORMS[o.plat].url;
+    d.note = (o.info ? o.info + ". " : "") + "Available on " + o.plat + " from " + fmtDate(o.date) + ".";
+    d.watchText = "Watch on " + o.plat + " ↗"; d.watchUrl = PLATFORMS[o.plat].url;
   } else return;
 
   var slug = POSTERS[d.title];
