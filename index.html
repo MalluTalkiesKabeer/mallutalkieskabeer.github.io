@@ -271,10 +271,15 @@ footer a{color:#ffd34d;font-weight:600}
 @media (max-width:680px){
   .detail-overlay{padding:10px;align-items:flex-end}
   .detail-panel{grid-template-columns:minmax(0,1fr);max-height:calc(100dvh - 20px);border-radius:20px}
-  .detail-poster{position:static;max-height:32dvh;object-position:top}
-  .detail-body h3{font-size:2rem}
+  /* Short poster crop so title + After X days + countdown boxes are all
+     visible on open, without scrolling inside the dialog */
+  .detail-poster{position:static;height:18dvh;max-height:18dvh;object-position:center 22%}
+  .detail-body h3{font-size:1.85rem}
   .detail-close-x{position:fixed;top:24px;right:24px}
-  .detail-body{padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .detail-body{gap:10px;padding:16px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .detail-countdown{padding:12px}
+  .detail-cd-label{font-size:1.55rem}
+  .detail-countdown .countdown{margin-top:8px}
 }
 @media (prefers-reduced-motion:no-preference){
   .detail-panel{animation:detailIn .22s ease-out}
@@ -1142,8 +1147,12 @@ function openDetail(kind, idx, trigger){
   else { watch.style.display = "none"; noWatch.textContent = d.noWatch; noWatch.hidden = false; }
   lastTrigger = trigger || null;
   overlay.hidden = false;
+  /* Always open at the top so the days count + countdown boxes are in view,
+     even if a previous detail was scrolled down */
+  var panel = overlay.querySelector(".detail-panel");
+  if (panel) panel.scrollTop = 0;
   document.documentElement.style.overflow = "hidden";
-  document.getElementById("detailCloseX").focus();
+  document.getElementById("detailCloseX").focus({preventScroll:true});
 }
 function closeDetail(){
   detailTarget = null;
