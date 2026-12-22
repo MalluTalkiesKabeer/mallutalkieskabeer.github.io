@@ -185,10 +185,27 @@ h2 span{color:var(--yellow)}
 .detail-actions .watch{margin-top:0}
 .detail-trailer{min-height:52px;font-size:1.02rem}
 @media (max-width:640px){
-  .upnext{grid-template-columns:104px minmax(0,1fr);gap:14px;padding:16px;border-radius:18px}
-  .cd-box{min-width:60px;padding:8px 6px}
-  .cd-box b{font-size:1.6rem}
-  .upnext-actions .watch,.upnext-actions .btn-outline{flex:1 1 auto}
+  /* Compact hero on phones so the month sections + posters below are visible */
+  .upnext{grid-template-columns:82px minmax(0,1fr);gap:12px;padding:12px;border-radius:16px;margin-top:14px}
+  .upnext-poster{border-radius:10px}
+  .upnext-kicker{font-size:.68rem}
+  .upnext h2{font-size:1.42rem;line-height:1.02;margin:2px 0}
+  .upnext-meta{font-size:.82rem;line-height:1.4}
+  .upnext-info{font-size:.82rem;line-height:1.4;margin-top:3px;display:-webkit-box;
+    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+  .cd-box{min-width:0;padding:6px 2px;border-radius:10px}
+  .cd-box b{font-size:1.3rem}
+  .cd-box span{font-size:.56rem;letter-spacing:.06em}
+  .upnext-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .upnext-actions .watch{grid-column:1/-1}
+  .upnext-actions>*:only-child,.upnext-actions>*:last-child:nth-child(2){grid-column:1/-1}
+  .upnext-actions .watch,.upnext-actions .btn-outline{min-height:40px;font-size:.84rem;padding:8px 4px;white-space:nowrap}
+  .upnext-same{font-size:.8rem;margin-top:8px}
+  .upnext::after{content:"\2193 Scroll down for all movies";grid-column:1/-1;text-align:center;
+    color:var(--muted);font-size:.8rem;font-weight:700}
+  .card{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .poster-wrap img{-webkit-user-drag:none;user-select:none}
 }
 
 /* Platform links */
@@ -229,6 +246,15 @@ footer a{color:#ffd34d;font-weight:600}
 .detail-body h3{font-family:"Bebas Neue",Archivo,sans-serif;font-weight:400;letter-spacing:.04em;
   font-size:clamp(2.4rem,6vw,3.6rem);line-height:.98;margin:0;overflow-wrap:anywhere}
 .detail-meta{color:var(--muted);font-weight:700;line-height:1.5}
+.detail-countdown{background:linear-gradient(135deg,#1d1a10,#141416 60%);border:1.5px solid #3a3212;
+  border-radius:16px;padding:16px}
+.detail-countdown[hidden]{display:none}
+.detail-cd-label{font-family:"Bebas Neue",Archivo,sans-serif;font-size:1.9rem;line-height:1;
+  letter-spacing:.05em;color:var(--yellow)}
+.detail-countdown.released .detail-cd-label{color:var(--muted);font-size:1.55rem}
+.detail-countdown .countdown{margin-top:12px}
+.detail-countdown .countdown[hidden]{display:none}
+.detail-countdown .cd-box{flex:1}
 .detail-rows{display:flex;flex-direction:column}
 .d-row{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-top:1px solid var(--line)}
 .d-row span{color:var(--muted);font-weight:700;font-size:.92rem}
@@ -245,7 +271,8 @@ footer a{color:#ffd34d;font-weight:600}
 @media (max-width:680px){
   .detail-overlay{padding:10px;align-items:flex-end}
   .detail-panel{grid-template-columns:minmax(0,1fr);max-height:calc(100dvh - 20px);border-radius:20px}
-  .detail-poster{position:static}
+  .detail-poster{position:static;max-height:32dvh;object-position:top}
+  .detail-body h3{font-size:2rem}
   .detail-close-x{position:fixed;top:24px;right:24px}
   .detail-body{padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
@@ -276,6 +303,17 @@ footer a{color:#ffd34d;font-weight:600}
   .cat-tab .cat-name{font-size:1.32rem}
   .cat-tab .cat-desc{font-size:.8rem}
   .cat-tab .cat-n{display:none}
+  /* Slimmer sticky controls + tighter sections: more posters on screen */
+  .controls{padding:10px 0 8px;margin-top:10px}
+  .search input{min-height:44px;font-size:1rem}
+  .chips{margin-top:8px}
+  .count{margin-top:6px;font-size:.82rem}
+  .intro{padding-top:12px}
+  .intro p{font-size:.95rem;line-height:1.45}
+  .cat-tabs{margin-top:14px}
+  .cat-tab{min-height:62px;padding:11px 12px}
+  .month-head{margin:24px 0 2px;padding-top:16px}
+  .grid{margin-top:12px}
 }
 
 /* Welcome intro — full-screen, video style, then auto-opens main page */
@@ -507,6 +545,15 @@ body.splash-on{overflow:hidden}
       <div class="detail-kicker" id="detailKicker"></div>
       <h3 id="detailTitle"></h3>
       <div class="detail-meta" id="detailMeta"></div>
+      <div class="detail-countdown" id="detailCountdown" hidden>
+        <div class="detail-cd-label" id="detailCdLabel"></div>
+        <div class="countdown" id="detailCdBoxes" aria-label="Countdown to release">
+          <div class="cd-box"><b id="dcdD">0</b><span>Days</span></div>
+          <div class="cd-box"><b id="dcdH">0</b><span>Hours</span></div>
+          <div class="cd-box"><b id="dcdM">0</b><span>Mins</span></div>
+          <div class="cd-box"><b id="dcdS">0</b><span>Secs</span></div>
+        </div>
+      </div>
       <div class="detail-rows" id="detailRows"></div>
       <p class="detail-note" id="detailNote"></p>
       <div class="detail-actions">
@@ -957,15 +1004,20 @@ function renderUpNext(entries){
   tickCountdown();
 }
 
-function tickCountdown(){
-  if (!heroTarget) return;
-  var d = document.getElementById("cdD"); if (!d) return;
-  var diff = Math.max(0, heroTarget - new Date());
+var detailTarget = null;
+
+function fillCountdown(target, prefix){
+  var d = document.getElementById(prefix + "D"); if (!d || !target) return;
+  var diff = Math.max(0, target - new Date());
   var sec = Math.floor(diff / 1000);
   d.textContent = Math.floor(sec / 86400);
-  document.getElementById("cdH").textContent = Math.floor(sec % 86400 / 3600);
-  document.getElementById("cdM").textContent = Math.floor(sec % 3600 / 60);
-  document.getElementById("cdS").textContent = sec % 60;
+  document.getElementById(prefix + "H").textContent = Math.floor(sec % 86400 / 3600);
+  document.getElementById(prefix + "M").textContent = Math.floor(sec % 3600 / 60);
+  document.getElementById(prefix + "S").textContent = sec % 60;
+}
+function tickCountdown(){
+  fillCountdown(heroTarget, "cd");
+  fillCountdown(detailTarget, "dcd");
 }
 window.setInterval(tickCountdown, 1000);
 
@@ -1034,6 +1086,7 @@ function openDetail(kind, idx, trigger){
   } else if (kind === "theatre"){
     var r = THEATRE_RELEASES[idx]; if (!r) return;
     var w = whenLabel(r.date);
+    d.date = r.date; d.expected = !!r.expected;
     d.kicker = "Theatre Release · " + (CODES[r.lang] || ""); d.title = r.t;
     d.meta = r.lang + " · Theatre · " + fmtDate(r.date);
     d.rows = detailRow("Language", r.lang) +
@@ -1045,6 +1098,7 @@ function openDetail(kind, idx, trigger){
   } else if (kind === "ott"){
     var o = OTT_RELEASES[idx]; if (!o) return;
     var ow = whenLabel(o.date);
+    d.date = o.date; d.expected = !!o.expected;
     d.kicker = "OTT Release · " + (CODES[o.lang] || ""); d.title = o.t;
     d.meta = o.lang + " · " + o.plat + " · " + fmtDate(o.date);
     d.rows = detailRow("Language", o.lang) +
@@ -1066,6 +1120,20 @@ function openDetail(kind, idx, trigger){
   document.getElementById("detailKicker").textContent = d.kicker;
   document.getElementById("detailTitle").textContent = d.title;
   document.getElementById("detailMeta").textContent = d.meta;
+  /* Days count / live countdown for every dated release, like the hero */
+  var cdWrap = document.getElementById("detailCountdown");
+  var cdBoxes = document.getElementById("detailCdBoxes");
+  if (d.date){
+    var dw = whenLabel(d.date);
+    document.getElementById("detailCdLabel").textContent =
+      dw.text + (d.expected ? " \u00B7 Expected date*" : "");
+    cdWrap.classList.toggle("released", dw.done);
+    cdWrap.hidden = false;
+    if (dw.done){ detailTarget = null; cdBoxes.hidden = true; }
+    else { detailTarget = relDate(d.date); cdBoxes.hidden = false; tickCountdown(); }
+  } else {
+    detailTarget = null; cdWrap.hidden = true;
+  }
   document.getElementById("detailRows").innerHTML = d.rows;
   document.getElementById("detailNote").textContent = d.note;
   var watch = document.getElementById("detailWatch");
@@ -1078,6 +1146,7 @@ function openDetail(kind, idx, trigger){
   document.getElementById("detailCloseX").focus();
 }
 function closeDetail(){
+  detailTarget = null;
   overlay.hidden = true;
   document.documentElement.style.overflow = "";
   if (lastTrigger && lastTrigger.focus) lastTrigger.focus();
