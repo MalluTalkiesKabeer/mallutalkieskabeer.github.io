@@ -1339,23 +1339,29 @@ var FOLLOW_INSTAGRAM_TEXT = "\n\uD83D\uDCF8 *Follow on Instagram:*\n" + INSTAGRA
    *Telugu Film #Vrushakarma*
    *Streaming From December 25th*
    *On #ZEE5*
-   *🔊 Audio:- മലയാളം | தமிழ் | తెలుగు | ಕನ್ನಡ | हिन्दी*
+   *🔊 Audio:- Malayalam / Hindi / Tamil / Telugu / Kannada*
    *🔗 Follow Instagram :-*  + Instagram link
    then the Mallu Talkies web link.
    Whole written caption bold, links plain/tappable, no "After X days"
-   (that stays on the website only). Audio lists only KNOWN audio
-   languages, in native script: titles with a verified multi-language
-   audio list go in AUDIO_LANGS; every other title shows its original
-   language only, which is always known — never guessed dubs. ---- */
-var NATIVE_LANG = {"Malayalam":"\u0D2E\u0D32\u0D2F\u0D3E\u0D33\u0D02",
-  "Tamil":"\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD","Telugu":"\u0C24\u0C46\u0C32\u0C41\u0C17\u0C41",
-  "Kannada":"\u0C95\u0CA8\u0CCD\u0CA8\u0CA1","Hindi":"\u0939\u093F\u0928\u094D\u0926\u0940",
-  "English":"English"};
+   (that stays on the website only). Audio languages are written in
+   ENGLISH names separated by " / " so everyone can read them.
+   AUDIO_LANGS holds the audio languages found/confirmed for each
+   title (checked 22 Dec 2026 from platform announcements and OTT
+   release reports); every other title shows its original language
+   only, which is always known — never guessed dubs. Titles checked
+   and confirmed single-language (Ayogya 2 – Kannada, Merikutty
+   Joseph Case – Malayalam, Adhure Hum Adhure Tum – Hindi,
+   Bachelor Party D'eux – Malayalam) use that fallback too. ---- */
 var AUDIO_LANGS = {
-  /* Verified from the reference OTT update: Tamil, Telugu, Malayalam,
-     Kannada and Hindi audio on ZEE5 (Malayalam listed first, as in
-     the reference caption). */
-  "Vrushakarma": ["Malayalam","Tamil","Telugu","Kannada","Hindi"]
+  "Hail Mary": ["Malayalam","Hindi","Tamil","Telugu","Kannada"],
+  "Udumbanchola Vision": ["Malayalam","Tamil","Telugu"],
+  "Once More": ["Malayalam","Hindi","Tamil","Telugu","Kannada"],
+  "Cosmic Samson": ["Malayalam","Hindi","Tamil","Telugu","Kannada"],
+  "Aakasamlo Oka Tara": ["Malayalam","Hindi","Tamil","Telugu","Kannada"],
+  "Vrushakarma": ["Malayalam","Hindi","Tamil","Telugu","Kannada"],
+  "Haiwaan": ["Malayalam","Hindi","Tamil","Telugu","Bengali","Marathi"],
+  "Mayan: Chapter 1": ["Malayalam","Hindi","Tamil","Telugu","Kannada"],
+  "The Further Mis-Adventures of Cliff Booth": ["Hindi","Tamil","Telugu","English"]
 };
 function hashTag(s){
   return "#" + String(s).replace(/[^A-Za-z0-9]+/g, "");
@@ -1370,9 +1376,7 @@ function shareDate(iso){
 }
 function audioLine(title, lang){
   var langs = AUDIO_LANGS[title] || [lang];
-  return "\uD83D\uDD0A Audio:- " + langs.map(function(l){
-    return NATIVE_LANG[l] || l;
-  }).join(" | ");
+  return "\uD83D\uDD0A Audio:- " + langs.join(" / ");
 }
 var SHARE_LINKS_TEXT = "\n\n*\uD83D\uDD17 Follow Instagram :-*\n" + INSTAGRAM_URL +
   "\n\n*\uD83D\uDC47 More updates on Mallu Talkies :-*\n" + SITE_URL;
