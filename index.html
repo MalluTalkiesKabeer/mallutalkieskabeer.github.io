@@ -1335,6 +1335,51 @@ function toTelegramBold(text){
   return String(text).replace(/\*([^*\n]+)\*/g, "**$1**");
 }
 var FOLLOW_INSTAGRAM_TEXT = "\n\uD83D\uDCF8 *Follow on Instagram:*\n" + INSTAGRAM_URL;
+/* ---- Movie share caption model (like the reference post):
+   *Telugu Film #Vrushakarma*
+   *Streaming From December 25th*
+   *On #ZEE5*
+   *🔊 Audio:- മലയാളം | தமிழ் | తెలుగు | ಕನ್ನಡ | हिन्दी*
+   *🔗 Follow Instagram :-*  + Instagram link
+   then the Mallu Talkies web link.
+   Whole written caption bold, links plain/tappable, no "After X days"
+   (that stays on the website only). Audio lists only KNOWN audio
+   languages, in native script: titles with a verified multi-language
+   audio list go in AUDIO_LANGS; every other title shows its original
+   language only, which is always known — never guessed dubs. ---- */
+var NATIVE_LANG = {"Malayalam":"\u0D2E\u0D32\u0D2F\u0D3E\u0D33\u0D02",
+  "Tamil":"\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD","Telugu":"\u0C24\u0C46\u0C32\u0C41\u0C17\u0C41",
+  "Kannada":"\u0C95\u0CA8\u0CCD\u0CA8\u0CA1","Hindi":"\u0939\u093F\u0928\u094D\u0926\u0940",
+  "English":"English"};
+var AUDIO_LANGS = {
+  /* Verified from the reference OTT update: Tamil, Telugu, Malayalam,
+     Kannada and Hindi audio on ZEE5 (Malayalam listed first, as in
+     the reference caption). */
+  "Vrushakarma": ["Malayalam","Tamil","Telugu","Kannada","Hindi"]
+};
+function hashTag(s){
+  return "#" + String(s).replace(/[^A-Za-z0-9]+/g, "");
+}
+function ordinalDay(n){
+  var s = ["th","st","nd","rd"], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+function shareDate(iso){
+  var p = iso.split("-");
+  return MONTHS_FULL[+p[1] - 1] + " " + ordinalDay(+p[2]);
+}
+function audioLine(title, lang){
+  var langs = AUDIO_LANGS[title] || [lang];
+  return "\uD83D\uDD0A Audio:- " + langs.map(function(l){
+    return NATIVE_LANG[l] || l;
+  }).join(" | ");
+}
+var SHARE_LINKS_TEXT = "\n\n*\uD83D\uDD17 Follow Instagram :-*\n" + INSTAGRAM_URL +
+  "\n\n*\uD83D\uDC47 More updates on Mallu Talkies :-*\n" + SITE_URL;
+function movieShareCaption(lines, title, lang){
+  return lines.map(boldLine).join("\n") + "\n\n" +
+    boldLine(audioLine(title, lang)) + SHARE_LINKS_TEXT;
+}
 var SITE_SHARE_TEXT = "\uD83C\uDFAC *Mallu Talkies \u2014 New Update*\n" +
   "*Upcoming theatre & OTT movie release dates in Malayalam, Tamil, Telugu, Hindi, Kannada and English, with official trailer and OTT links.*" +
   FOLLOW_INSTAGRAM_TEXT + "\n\uD83D\uDC47 *See all updates here:*\n" + SITE_URL;
@@ -1565,9 +1610,9 @@ function openDetail(kind, idx, trigger){
       detailRow("Genre", m.genre) + detailRow("OTT Platform", m.plat);
     d.note = m.note;
     d.watchText = "Watch on " + m.plat + " ↗"; d.watchUrl = PLATFORMS[m.plat].url;
-    d.shareText = "\uD83C\uDFAC " + boldLine(m.t) + "\n" +
-      boldLine([m.lang, m.y].filter(Boolean).join(" \u00B7 ") + " \u00B7 Watch on " + m.plat) +
-      FOLLOW_INSTAGRAM_TEXT + "\n*More movies and release dates on Mallu Talkies* \uD83D\uDC47\n" + SITE_URL;
+    d.shareText = movieShareCaption(
+      [m.lang + " Film " + hashTag(m.t), "Now Streaming", "On " + hashTag(m.plat)],
+      m.t, m.lang);
   } else if (kind === "theatre"){
     var r = THEATRE_RELEASES[idx]; if (!r) return;
     var w = whenLabel(r.date);
@@ -1580,12 +1625,13 @@ function openDetail(kind, idx, trigger){
     d.note = r.info.replace(/ · Expected date\*$/, "");
     d.noWatch = "This is a theatre release. Confirm the date in the theatre app before booking tickets." +
       (r.expected ? " This is an expected date — it may change." : "");
-    /* Share caption: bold text, NO "After X days" (that shows only on
-       the website); website link + Follow on Instagram link stay. */
-    d.shareText = "\uD83C\uDFAC " + boldLine(r.t) + "\n" +
-      boldLine(r.lang + " \u00B7 Theatre Release: " + fmtDate(r.date) +
-        (r.expected ? " (Expected)" : "")) +
-      FOLLOW_INSTAGRAM_TEXT + "\n*More release dates on Mallu Talkies* \uD83D\uDC47\n" + SITE_URL;
+    /* Share caption model: bold, NO "After X days" (website only). */
+    var rToday = new Date(); rToday.setHours(0,0,0,0);
+    d.shareText = movieShareCaption(
+      [r.lang + " Film " + hashTag(r.t),
+       (relDate(r.date) <= rToday ? "In Theatres From " : "Releasing In Theatres From ") +
+         shareDate(r.date) + (r.expected ? " (Expected)" : "")],
+      r.t, r.lang);
   } else if (kind === "ott"){
     var o = OTT_RELEASES[idx]; if (!o) return;
     var ow = whenLabel(o.date);
@@ -1598,11 +1644,14 @@ function openDetail(kind, idx, trigger){
       detailRow("Cast / Info", o.info || "");
     d.note = (o.info ? o.info + ". " : "") + "Available on " + o.plat + " from " + fmtDate(o.date) + ".";
     d.watchText = "Watch on " + o.plat + " ↗"; d.watchUrl = PLATFORMS[o.plat].url;
-    /* Share caption: bold text, NO "After X days" (that shows only on
-       the website); website link + Follow on Instagram link stay. */
-    d.shareText = "\uD83C\uDFAC " + boldLine(o.t) + "\n" +
-      boldLine(o.lang + " \u00B7 OTT Release: " + fmtDate(o.date) + " \u00B7 " + o.plat) +
-      FOLLOW_INSTAGRAM_TEXT + "\n*More release dates on Mallu Talkies* \uD83D\uDC47\n" + SITE_URL;
+    /* Share caption model: bold, NO "After X days" (website only). */
+    var oToday = new Date(); oToday.setHours(0,0,0,0);
+    d.shareText = movieShareCaption(
+      relDate(o.date) <= oToday
+        ? [o.lang + " Film " + hashTag(o.t), "Now Streaming", "On " + hashTag(o.plat)]
+        : [o.lang + " Film " + hashTag(o.t),
+           "Streaming From " + shareDate(o.date), "On " + hashTag(o.plat)],
+      o.t, o.lang);
   } else return;
 
   var tr = TRAILERS[d.title];
