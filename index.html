@@ -190,7 +190,7 @@ footer .share-row .btn-instagram{min-height:42px;font-size:.92rem;padding:9px 16
 .insta-top:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
 @media (max-width:640px){.insta-top{width:36px;height:36px}.insta-top svg{width:18px;height:18px}}
 /* Compact Instagram follow pill — clearly visible, not a big banner */
-.insta-hero{display:inline-flex;align-items:center;gap:11px;margin-top:16px;padding:8px 15px 8px 8px;
+.insta-hero{display:flex;width:fit-content;align-items:center;gap:11px;margin:16px auto 0;padding:8px 15px 8px 8px;
   max-width:100%;min-height:48px;border-radius:999px;text-decoration:none;color:#fff;
   background:linear-gradient(100deg,#f9a03f 0%,#ee5a24 22%,#dc2743 48%,#c13584 76%,#833ab4 100%);
   border:1px solid rgba(255,255,255,.28);
@@ -218,6 +218,7 @@ footer .share-row .btn-instagram{min-height:42px;font-size:.92rem;padding:9px 16
 }
 @media (max-width:640px){
   .insta-hero{gap:9px;margin-top:14px;padding:8px 14px 8px 9px;min-height:44px}
+  /* margin-left/right:auto from base rule keeps it centered on mobile */
   .insta-hero-icon{width:30px;height:30px}
   .insta-hero-icon svg{width:17px;height:17px}
   .insta-hero-title{font-size:.94rem}
