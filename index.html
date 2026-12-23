@@ -1218,7 +1218,9 @@ function renderReleases(){
 function renderUpNext(entries){
   var box = document.getElementById("upnext");
   var today = new Date(); today.setHours(0,0,0,0);
-  var upcoming = entries.filter(function(e){ return relDate(e.r.date) >= today; });
+  /* Up Next shows only a movie that is still to come: once its release
+     day arrives it has released, so the next upcoming movie takes over. */
+  var upcoming = entries.filter(function(e){ return relDate(e.r.date) > today; });
   if (!upcoming.length){ box.hidden = true; box.innerHTML = ""; heroTarget = null; return; }
   var first = upcoming[0], r = first.r;
   var sameDay = upcoming.filter(function(e){ return e.r.date === r.date && e !== first; });
@@ -1273,6 +1275,13 @@ function fillCountdown(target, prefix){
   document.getElementById(prefix + "S").textContent = sec % 60;
 }
 function tickCountdown(){
+  /* If the Up Next movie's release day has arrived while the page is open,
+     swap in the next upcoming movie automatically, no refresh needed. */
+  if (heroTarget && new Date() >= heroTarget){
+    renderReleases();
+    fillCountdown(detailTarget, "dcd");
+    return;
+  }
   fillCountdown(heroTarget, "cd");
   fillCountdown(detailTarget, "dcd");
 }
