@@ -46,6 +46,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 128px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;
+  overflow-x:clip;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 a{color:inherit}
 button,input{font:inherit}
@@ -294,7 +295,7 @@ footer .share-row .btn-whatsapp,footer .share-row .btn-telegram,footer .share-ro
 .rel-info{color:var(--muted);line-height:1.5;margin:7px 0 0;font-size:.95rem}
 .rel-pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .pill-after{background:rgba(255,198,26,.14);color:var(--yellow);font-weight:800;
-  border-radius:999px;padding:8px 13px;font-size:.86rem;white-space:nowrap}
+  border-radius:999px;padding:8px 13px;font-size:.86rem;max-width:100%}
 .pill-after.done{background:var(--surface2);color:var(--muted)}
 .trailer-pill{margin-top:0;min-height:37px;padding:8px 16px;font-size:.9rem;white-space:nowrap}
 .card-actions{margin-top:11px;display:flex}
@@ -510,7 +511,7 @@ footer a{color:#ffd34d;font-weight:600}
 /* Welcome intro — full-screen, video style, then auto-opens main page */
 body.splash-on{overflow:hidden}
 .splash{position:fixed;inset:0;z-index:100;background:#070708;color:#fff;display:flex;
-  align-items:center;justify-content:center;text-align:center;cursor:pointer;
+  align-items:center;justify-content:center;text-align:center;cursor:pointer;overflow:hidden;
   padding:24px 20px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .splash::before{content:"";position:absolute;inset:0;
   background:radial-gradient(ellipse 90% 55% at 50% 42%,rgba(255,198,26,.20),transparent 62%),
@@ -526,13 +527,13 @@ body.splash-on{overflow:hidden}
 .splash-film::before{content:"";position:absolute;inset:8px 9px;
   background:repeating-linear-gradient(to bottom,#2c2c33 0 18px,transparent 18px 34px);border-radius:4px}
 .splash-film.l{left:0}.splash-film.r{right:0}
-.splash-in{position:relative;z-index:2;max-width:900px}
+.splash-in{position:relative;z-index:2;width:100%;min-width:0;max-width:min(900px,100%)}
 .splash-play{width:74px;height:74px;margin:0 auto 22px;border-radius:999px;border:2px solid var(--yellow);
   display:flex;align-items:center;justify-content:center;color:var(--yellow);
   box-shadow:0 0 34px rgba(255,198,26,.35),inset 0 0 18px rgba(255,198,26,.18)}
 .splash-play svg{width:30px;height:30px;margin-left:4px}
 .splash h1{font-family:"Bebas Neue",Archivo,sans-serif;font-weight:400;margin:0;line-height:.94;
-  letter-spacing:.06em;font-size:clamp(3.2rem,13vw,7.5rem)}
+  letter-spacing:.06em;font-size:clamp(2.6rem,11vw,7.5rem);overflow-wrap:break-word}
 .splash h1 .w{display:block;color:#fff}
 .splash h1 .mt{display:block}
 .splash h1 .m{color:#fff}.splash h1 .t{color:var(--yellow)}
@@ -552,8 +553,8 @@ body.splash-on{overflow:hidden}
   .splash-play{animation:splashPulse 1.6s ease-in-out infinite}
   .splash-bar i{animation:splashLoad 2.9s linear both}
   .splash-film::before{animation:filmRun 1.1s linear infinite}
-  @keyframes splashZoom{from{transform:scale(.94)}to{transform:scale(1.03)}}
-  @keyframes splashIn{from{opacity:0;transform:translateY(26px);letter-spacing:.16em}
+  @keyframes splashZoom{from{transform:scale(.94)}to{transform:scale(1)}}
+  @keyframes splashIn{from{opacity:0;transform:translateY(26px)}
     to{opacity:1;transform:none}}
   @keyframes splashPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
   @keyframes splashLoad{from{width:0}to{width:100%}}
@@ -640,7 +641,7 @@ body.splash-on{overflow:hidden}
       <h2 id="relTitle">OTT Movies <span>— Release Dates</span></h2>
       <span class="updated">Updated: 23 Dec 2026</span>
     </div>
-    <p class="sub" id="relSub">New OTT releases in all languages. Use the language filter above.</p>
+    <p class="sub" id="relSub">New OTT releases first, then coming soon by month — older releases keep moving down. Use the language filter above.</p>
 
     <nav class="month-nav" id="monthNav" aria-label="Jump to month" hidden></nav>
     <div id="releaseGroups"></div>
@@ -1216,6 +1217,10 @@ function relPoster(title, i){
 
 function releaseCard(r, kind, idx, i){
   var w = whenLabel(r.date);
+  /* OTT titles that have released are streaming now — say so on the card */
+  var today = new Date(); today.setHours(0,0,0,0);
+  var pillText = (kind === "ott" && relDate(r.date) <= today)
+    ? "Now Streaming · " + w.text : w.text;
   var d = relDate(r.date), p = r.date.split("-");
   var info = (r.info || "").replace(/ \u00B7 Expected date\*$/, "");
   var status = esc(r.lang) + (kind === "ott"
@@ -1232,7 +1237,7 @@ function releaseCard(r, kind, idx, i){
         '<div class="rel-status">' + status + '</div>' +
         (info ? '<p class="rel-info">' + esc(info) + '</p>' : "") +
         '<div class="rel-pills"><span class="pill-after' + (w.done ? " done" : "") + '">' +
-          w.text + '</span>' + trailerBtn(r.t) + '</div>' +
+          pillText + '</span>' + trailerBtn(r.t) + '</div>' +
       '</div>' +
     '</div></article>';
 }
@@ -1240,6 +1245,14 @@ function releaseCard(r, kind, idx, i){
 var MONTHS_FULL = ["January","February","March","April","May","June","July",
   "August","September","October","November","December"];
 var heroTarget = null;
+var lastDayKey = new Date().toDateString();
+
+function byDateAsc(a, b){
+  return a.r.date < b.r.date ? -1 : (a.r.date > b.r.date ? 1 : a.idx - b.idx);
+}
+function byDateDesc(a, b){
+  return a.r.date > b.r.date ? -1 : (a.r.date < b.r.date ? 1 : a.idx - b.idx);
+}
 
 function activeReleases(){
   var list = activeCat === "theatre" ? THEATRE_RELEASES : OTT_RELEASES;
@@ -1247,7 +1260,7 @@ function activeReleases(){
   return list.map(function(r, idx){ return {r:r, idx:idx, kind:kind}; }).filter(function(e){
     return matches(e.r.lang, e.r.t + " " + e.r.lang + " " +
       (e.r.plat || "") + " " + (e.r.info || ""));
-  }).sort(function(a, b){ return a.r.date < b.r.date ? -1 : (a.r.date > b.r.date ? 1 : 0); });
+  }).sort(byDateAsc);
 }
 
 function monthGroupHTML(id, title, sub, entries){
@@ -1260,8 +1273,80 @@ function monthGroupHTML(id, title, sub, entries){
     '</div>';
 }
 
+/* OTT order: newly released on top, coming soon next (soonest first,
+   grouped by month), older releases at the bottom — newest to oldest,
+   so as new titles arrive the old ones keep moving down. "Just
+   released" is today and the previous 2 days; after that a title
+   drops into Earlier Releases below the coming-soon months. */
+function renderOttReleases(entries){
+  var today = new Date(); today.setHours(0,0,0,0);
+  var recentStart = new Date(today); recentStart.setDate(recentStart.getDate() - 2);
+  var justReleased = [], coming = [], earlier = [], expected = [];
+  entries.forEach(function(e){
+    if (e.r.expected){ expected.push(e); return; }
+    var d = relDate(e.r.date);
+    if (d > today) coming.push(e);
+    else if (d >= recentStart) justReleased.push(e);
+    else earlier.push(e);
+  });
+  justReleased.sort(byDateDesc);
+  earlier.sort(byDateDesc);
+  coming.sort(byDateAsc);
+  expected.sort(byDateAsc);
+  var groups = [], byKey = {};
+  coming.forEach(function(e){
+    var key = e.r.date.slice(0, 7);
+    if (!byKey[key]){ byKey[key] = []; groups.push(key); }
+    byKey[key].push(e);
+  });
+  var nav = [];
+  if (justReleased.length){
+    nav.push('<a href="#rel-new">New on OTT<span class="n">' + justReleased.length + '</span></a>');
+  }
+  groups.forEach(function(key){
+    var y = key.slice(2, 4), m = +key.slice(5, 7);
+    nav.push('<a href="#rel-' + key + '">' + MONTHS[m - 1] + " ’" + y +
+      '<span class="n">' + byKey[key].length + '</span></a>');
+  });
+  if (expected.length){
+    nav.push('<a href="#rel-expected">Expected<span class="n">' + expected.length + '</span></a>');
+  }
+  if (earlier.length){
+    nav.push('<a href="#rel-earlier">Earlier<span class="n">' + earlier.length + '</span></a>');
+  }
+  var navBox = document.getElementById("monthNav");
+  navBox.innerHTML = nav.join("");
+  navBox.hidden = !nav.length;
+  var html = "";
+  if (justReleased.length){
+    html += monthGroupHTML("rel-new", "New on OTT <span>— Just Released</span>",
+      "Released today and in the previous 2 days, newest first. Older releases keep moving down.",
+      justReleased);
+  }
+  html += groups.map(function(key){
+    var y = key.slice(0, 4), m = +key.slice(5, 7);
+    return monthGroupHTML("rel-" + key,
+      "Releasing in <span>" + MONTHS_FULL[m - 1] + " " + y + "</span>", "", byKey[key]);
+  }).join("");
+  if (expected.length){
+    html += monthGroupHTML("rel-expected", "Expected soon, <span>date to come</span>",
+      "Expected dates only — the makers have not locked them yet, so they can move.",
+      expected);
+  }
+  if (earlier.length){
+    html += monthGroupHTML("rel-earlier", "Earlier Releases <span>— Now Streaming</span>",
+      "Older OTT releases, newest to oldest — as new ones arrive, these keep moving down.",
+      earlier);
+  }
+  document.getElementById("releaseGroups").innerHTML = html;
+  document.getElementById("relEmpty").style.display = entries.length ? "none" : "block";
+  renderUpNext(entries);
+  return {count: entries.length};
+}
+
 function renderReleases(){
   var entries = activeReleases();
+  if (activeCat === "ott") return renderOttReleases(entries);
   var dated = entries.filter(function(e){ return !e.r.expected; });
   var expected = entries.filter(function(e){ return e.r.expected; });
   var groups = [], byKey = {};
@@ -1303,7 +1388,7 @@ function renderUpNext(entries){
   var today = new Date(); today.setHours(0,0,0,0);
   /* Up Next shows only a movie that is still to come: once its release
      day arrives it has released, so the next upcoming movie takes over. */
-  var upcoming = entries.filter(function(e){ return relDate(e.r.date) > today; });
+  var upcoming = entries.filter(function(e){ return relDate(e.r.date) > today; }).sort(byDateAsc);
   if (!upcoming.length){ box.hidden = true; box.innerHTML = ""; heroTarget = null; return; }
   var first = upcoming[0], r = first.r;
   var sameDay = upcoming.filter(function(e){ return e.r.date === r.date && e !== first; });
@@ -1358,9 +1443,17 @@ function fillCountdown(target, prefix){
   document.getElementById(prefix + "S").textContent = sec % 60;
 }
 function tickCountdown(){
-  /* If the Up Next movie's release day has arrived while the page is open,
-     swap in the next upcoming movie automatically, no refresh needed. */
-  if (heroTarget && new Date() >= heroTarget){
+  /* New day while the page is open: re-order the list so today's new
+     OTT releases move to the top and older ones move down, and swap
+     in the next Up Next movie — no refresh needed. */
+  var now = new Date();
+  if (now.toDateString() !== lastDayKey){
+    lastDayKey = now.toDateString();
+    renderReleases();
+    fillCountdown(detailTarget, "dcd");
+    return;
+  }
+  if (heroTarget && now >= heroTarget){
     renderReleases();
     fillCountdown(detailTarget, "dcd");
     return;
@@ -1393,7 +1486,7 @@ function setCategory(cat){
     ? 'OTT Movies <span>— Release Dates</span>'
     : 'Theatre Movies <span>— Release Dates</span>';
   document.getElementById("relSub").textContent = isOtt
-    ? "OTT releases grouped by month, in all languages. Use the language filter above."
+    ? "New OTT releases first, then coming soon by month — older releases keep moving down. Use the language filter above."
     : "Theatre releases grouped by month, in all languages. Use the language filter above.";
   document.getElementById("relNote").textContent = isOtt
     ? "Tap the small poster to see the full poster; tap the row for full details and the OTT button. Trailer buttons open the official trailer on YouTube."
