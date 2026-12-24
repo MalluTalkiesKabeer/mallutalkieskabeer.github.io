@@ -1129,10 +1129,10 @@ function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
 /* Full HD poster files (1080px wide); sharp 540px thumb for cards/lists.
-   ?v=fullhd1 busts any old cached/404 response. Inline thumbnail only if
+   ?v=fullhd2 busts any old cached/404 response. Inline thumbnail only if
    the assets folder is missing next to this HTML file. */
-function posterFullUrl(slug){ return "assets/posters/" + slug + ".jpg?v=fullhd1"; }
-function posterUrl(slug){ return "assets/posters/thumb/" + slug + ".jpg?v=fullhd1"; }
+function posterFullUrl(slug){ return "assets/posters/" + slug + ".jpg?v=fullhd2"; }
+function posterUrl(slug){ return "assets/posters/thumb/" + slug + ".jpg?v=fullhd2"; }
 function posterFallback(slug){
   /* thumb missing -> try the Full HD file -> inline thumbnail last */
   return ' onerror="this.onerror=function(){this.onerror=null;' +
@@ -1699,37 +1699,42 @@ function watermarkedPosterFile(slug, posterSrc, revokeSrc){
   return Promise.all([loadPosterImage(posterSrc), loadWatermarkImage()])
   .then(function(imgs){
     var poster = imgs[0], logo = imgs[1];
-    var W = poster.naturalWidth, H = poster.naturalHeight;
-    if (!W || !H) throw new Error("no poster size");
+    if (!poster.naturalWidth || !poster.naturalHeight)
+      throw new Error("no poster size");
+    /* Share image is always Full HD 1080px wide */
+    var W = 1080;
+    var H = Math.round(poster.naturalHeight * W / poster.naturalWidth);
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("no canvas");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(poster, 0, 0, W, H);
     /* Logo blended in the middle, slightly visible, title-safe height */
-    var logoSize = Math.round(W * 0.42);
-    var logoX = Math.round((W - logoSize) / 2);
-    var logoY = Math.round(H * 0.39 - logoSize / 2);
+    var logoSize = Math.round(W * 0.167);
+    var logoX = Math.round(W * 0.025);
+    var logoY = Math.round(W * 0.025);
     if (logo){
       ctx.save();
       ctx.globalCompositeOperation = "screen";
-      ctx.globalAlpha = 0.55;
+      ctx.globalAlpha = 1;
       ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
       ctx.restore();
     } else {
       /* Logo file unreachable (e.g. single-file copy): blended brand
          text in the same spot so the shared poster is still marked. */
       ctx.save();
-      ctx.globalCompositeOperation = "screen";
-      ctx.globalAlpha = 0.55;
+      ctx.globalAlpha = 1;
       ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.font = "800 " + Math.round(W * 0.075) + "px Archivo, system-ui, sans-serif";
-      ctx.fillText("MALLU TALKIES", W / 2, H * 0.39, W * 0.86);
+      ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.font = "800 " + Math.round(W * 0.04) + "px Archivo, system-ui, sans-serif";
+      ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 8;
+      ctx.fillText("MALLU TALKIES", logoX, logoY, W * 0.5);
       ctx.restore();
     }
     /* Instagram name under the logo, readable on light and dark posters */
-    var handleSize = Math.round(W * 0.042);
+    var handleSize = Math.round(W * 0.045);
     ctx.save();
     ctx.textAlign = "center"; ctx.textBaseline = "top";
     ctx.font = "800 " + handleSize + "px Archivo, system-ui, sans-serif";
@@ -1738,12 +1743,14 @@ function watermarkedPosterFile(slug, posterSrc, revokeSrc){
       handleSize = Math.floor(handleSize * (W * 0.88) / tw);
       ctx.font = "800 " + handleSize + "px Archivo, system-ui, sans-serif";
     }
-    ctx.shadowColor = "rgba(0,0,0,0.45)";
-    ctx.shadowBlur = Math.max(4, Math.round(W * 0.012));
-    ctx.shadowOffsetY = 2;
-    ctx.fillStyle = "rgba(255,255,255,0.74)"; /* blended, slightly visible like the logo */
-    ctx.fillText(WATERMARK_HANDLE, W / 2,
-      logoY + logoSize + Math.round(H * 0.014));
+    ctx.shadowColor = "rgba(0,0,0,0.85)";
+    ctx.shadowBlur = Math.max(6, Math.round(W * 0.014));
+    ctx.shadowOffsetY = 3;
+    ctx.lineWidth = Math.max(3, Math.round(W * 0.006));
+    ctx.strokeStyle = "rgba(0,0,0,0.65)";
+    ctx.strokeText(WATERMARK_HANDLE, W / 2, Math.round(H * 0.5));
+    ctx.fillStyle = "#ffffff"; /* clear white bold, no box */
+    ctx.fillText(WATERMARK_HANDLE, W / 2, Math.round(H * 0.5));
     ctx.restore();
     return new Promise(function(resolve, reject){
       if (!canvas.toBlob){ reject(new Error("no toBlob")); return; }
@@ -1751,7 +1758,7 @@ function watermarkedPosterFile(slug, posterSrc, revokeSrc){
         if (!blob || !blob.size){ reject(new Error("empty blob")); return; }
         resolve(new File([blob], slug + "-mallu-talkies.jpg",
           {type: "image/jpeg"}));
-      }, "image/jpeg", 0.92);
+      }, "image/jpeg", 0.95);
     });
   }).then(function(file){
     if (revokeSrc && window.URL && URL.revokeObjectURL)
