@@ -1663,12 +1663,12 @@ function nativeShare(title, text){
    site preview. The poster file is prepared when the detail panel opens
    so the tap itself can call navigator.share straight away.
    WATERMARK (shared photo ONLY — website posters stay normal/clean):
-   the Instagram DP logo (neon MT) is blended into the MIDDLE of the
-   shared poster with a "screen" blend at low opacity, so it is slightly
-   visible but see-through, with @mallutalkies_ott_updates written under
-   it. It sits in the upper-middle (centre ~39% down), well above the
-   movie name that posters carry near the bottom, so the title is never
-   covered. Canvas keeps the poster's original pixel size; JPEG 0.92.
+   FULL poster, no crop, Full HD 1080px wide. Instagram DP logo
+   (neon MT) circular in the MIDDLE, blind/blended ~48% opacity, with
+   @mallutalkies_ott_updates blind under it (Kabeer 2026-12-24:
+   "Igane venam epolum ful poster venam pinne webil ninn share
+   akunna pic um igane mathi"; model sample-hello-kadhal-full-poster.jpg).
+   Never top-left, never clear white bold. JPEG 0.95.
    If watermarking fails for any reason, the original poster file is
    shared instead so sharing never breaks. ---- */
 var detailPosterSlug = "";
@@ -1715,29 +1715,43 @@ function watermarkedPosterFile(slug, posterSrc, revokeSrc){
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(poster, 0, 0, W, H);
-    /* Logo blended in the middle, slightly visible, title-safe height */
-    var logoSize = Math.round(W * 0.167);
-    var logoX = Math.round(W * 0.025);
-    var logoY = Math.round(W * 0.025);
+    /* FULL poster (no crop), logo/Insta DP in the MIDDLE, blind/blended
+       (Kabeer approved 2026-12-24, sample-hello-kadhal-full-poster.jpg).
+       Circular DP ~30% of width, centre ~42% down, ~48% opacity, faint
+       ring; face/title show through. Never top-left, never clear. */
+    var logoSize = Math.round(W * 0.30);
+    var logoX = Math.round((W - logoSize) / 2);
+    var logoY = Math.round(H * 0.42 - logoSize / 2);
     if (logo){
       ctx.save();
-      ctx.globalCompositeOperation = "screen";
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.48;
+      ctx.beginPath();
+      ctx.arc(W / 2, H * 0.42, logoSize / 2, 0, Math.PI * 2);
+      ctx.clip();
       ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = 0.35;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(2, Math.round(W * 0.003));
+      ctx.beginPath();
+      ctx.arc(W / 2, H * 0.42, logoSize / 2, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     } else {
       /* Logo file unreachable (e.g. single-file copy): blended brand
          text in the same spot so the shared poster is still marked. */
       ctx.save();
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.48;
       ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.font = "800 " + Math.round(W * 0.04) + "px Archivo, system-ui, sans-serif";
       ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 8;
-      ctx.fillText("MALLU TALKIES", logoX, logoY, W * 0.5);
+      ctx.fillText("MALLU TALKIES", W / 2, H * 0.42, W * 0.6);
       ctx.restore();
     }
-    /* Instagram name under the logo, readable on light and dark posters */
+    /* Instagram name under the middle logo, BLIND/blended low-opacity
+       white, no box, NOT clear white bold (2026-12-24 rule). */
     var handleSize = Math.round(W * 0.045);
     ctx.save();
     ctx.textAlign = "center"; ctx.textBaseline = "top";
@@ -1747,14 +1761,10 @@ function watermarkedPosterFile(slug, posterSrc, revokeSrc){
       handleSize = Math.floor(handleSize * (W * 0.88) / tw);
       ctx.font = "800 " + handleSize + "px Archivo, system-ui, sans-serif";
     }
-    ctx.shadowColor = "rgba(0,0,0,0.85)";
-    ctx.shadowBlur = Math.max(6, Math.round(W * 0.014));
-    ctx.shadowOffsetY = 3;
-    ctx.lineWidth = Math.max(3, Math.round(W * 0.006));
-    ctx.strokeStyle = "rgba(0,0,0,0.65)";
-    ctx.strokeText(WATERMARK_HANDLE, W / 2, Math.round(H * 0.5));
-    ctx.fillStyle = "#ffffff"; /* clear white bold, no box */
-    ctx.fillText(WATERMARK_HANDLE, W / 2, Math.round(H * 0.5));
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = "#ffffff"; /* blind/blended, no box, no stroke/shadow */
+    ctx.fillText(WATERMARK_HANDLE, W / 2,
+      Math.round(H * 0.42 + logoSize / 2 + W * 0.02));
     ctx.restore();
     return new Promise(function(resolve, reject){
       if (!canvas.toBlob){ reject(new Error("no toBlob")); return; }
