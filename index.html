@@ -1719,10 +1719,27 @@ function loadPosterImage(src){
     img.src = src;
   });
 }
+function detectPosterFaces(poster){
+  /* Real face boxes where the browser supports it (Chrome/Android);
+     elsewhere the skin-tone check below does the avoiding. */
+  try {
+    if (!window.FaceDetector) return Promise.resolve([]);
+    var fd = new FaceDetector({fastMode: true, maxDetectedFaces: 10});
+    return fd.detect(poster).then(function(faces){
+      return faces.map(function(f){ return f.boundingBox; })
+        .filter(function(b){ return b && b.width > 0 && b.height > 0; });
+    }).catch(function(){ return []; });
+  } catch (e) { return Promise.resolve([]); }
+}
 function watermarkedPosterFile(slug, posterSrc, revokeSrc, strip){
-  return Promise.all([loadPosterImage(posterSrc), loadWatermarkImage()])
+  return Promise.all([loadPosterImage(posterSrc).then(function(poster){
+      return detectPosterFaces(poster).then(function(faceBoxes){
+        return {poster: poster, faceBoxes: faceBoxes};
+      });
+    }), loadWatermarkImage()])
   .then(function(imgs){
-    var poster = imgs[0], logo = imgs[1];
+    var poster = imgs[0].poster, faceBoxes = imgs[0].faceBoxes;
+    var logo = imgs[1];
     if (!poster.naturalWidth || !poster.naturalHeight)
       throw new Error("no poster size");
     /* Share image = SAME as the Instagram poster (Kabeer 2026-12-24
@@ -1766,14 +1783,89 @@ function watermarkedPosterFile(slug, posterSrc, revokeSrc, strip){
        (Kabeer approved 2026-12-24, sample-hello-kadhal-full-poster.jpg).
        Circular DP ~30% of width, centre ~42% down, ~48% opacity, faint
        ring; face/title show through. Never top-left, never clear. */
+    /* Logo spot: MIDDLE, but shifted a little left/right/up/down so
+       it never sits on a face (Kabeer 2026-12-24 20:46: "posteril
+       aalukalude mukham varumbol angottum ingottum lesham maattan
+       pattile", "share cheyyumbol posteril mukhathu vararuth").
+       Candidates around the middle are scored by skin-tone pixels
+       under the logo + handle, plus a heavy penalty for overlapping
+       a detected face box; nearest-to-middle wins ties. */
     var logoSize = Math.round(W * 0.30);
-    var logoX = Math.round((W - logoSize) / 2);
-    var logoY = Math.round(midY - logoSize / 2);
+    var logoCx = W / 2, logoCy = midY;
+    try {
+      var gw = 108, gh = 110;
+      var gc = document.createElement("canvas"); gc.width = gw; gc.height = gh;
+      var gctx = gc.getContext("2d", {willReadFrequently: true});
+      gctx.drawImage(poster, posterX / W * gw, posterY / posterAreaH * gh,
+        pw / W * gw, ph / posterAreaH * gh);
+      var gd = gctx.getImageData(0, 0, gw, gh).data;
+      var integ = [];
+      for (var gy = 0; gy <= gh; gy++) integ.push(new Array(gw + 1).fill(0));
+      for (var yy = 0; yy < gh; yy++){
+        var rowSum = 0;
+        for (var xx = 0; xx < gw; xx++){
+          var ii = (yy * gw + xx) * 4;
+          var r = gd[ii], g = gd[ii + 1], b = gd[ii + 2];
+          var cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+          var cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+          var skin = (r >= 60 && g >= 30 && b >= 15 && r > g && r > b &&
+            Math.max(r, g, b) - Math.min(r, g, b) >= 15 &&
+            Math.abs(r - g) >= 12 && cb >= 77 && cb <= 127 &&
+            cr >= 133 && cr <= 173) ? 1 : 0;
+          rowSum += skin;
+          integ[yy + 1][xx + 1] = integ[yy][xx + 1] + rowSum;
+        }
+      }
+      var skinFrac = function(x0, y0, x1, y1){
+        x0 = Math.max(0, Math.min(gw, Math.floor(x0)));
+        x1 = Math.max(0, Math.min(gw, Math.floor(x1)));
+        y0 = Math.max(0, Math.min(gh, Math.floor(y0)));
+        y1 = Math.max(0, Math.min(gh, Math.floor(y1)));
+        if (x1 <= x0 || y1 <= y0) return 0;
+        return (integ[y1][x1] - integ[y0][x1] - integ[y1][x0] +
+          integ[y0][x0]) / ((x1 - x0) * (y1 - y0));
+      };
+      var faceRects = (faceBoxes || []).map(function(fb){
+        return {x: posterX + fb.x * scale, y: posterY + fb.y * scale,
+                w: fb.width * scale, h: fb.height * scale};
+      });
+      var overlapFrac = function(x0, y0, x1, y1, fr){
+        var ox = Math.max(0, Math.min(x1, fr.x + fr.w) - Math.max(x0, fr.x));
+        var oy = Math.max(0, Math.min(y1, fr.y + fr.h) - Math.max(y0, fr.y));
+        return (ox * oy) / Math.max(1, fr.w * fr.h);
+      };
+      var rad = logoSize / 2, bestScore = Infinity;
+      [0.5, 0.42, 0.58, 0.34, 0.66, 0.30, 0.70].forEach(function(cxf){
+        [0.48, 0.42, 0.54, 0.36, 0.60, 0.30, 0.66].forEach(function(cyf){
+          var cx = cxf * W, cy = cyf * posterAreaH;
+          var circ = skinFrac((cx - rad * 0.8) / W * gw,
+            (cy - rad * 0.8) / posterAreaH * gh,
+            (cx + rad * 0.8) / W * gw, (cy + rad * 0.8) / posterAreaH * gh);
+          var hand = skinFrac((cx - W * 0.35) / W * gw,
+            (cy + rad + W * 0.02) / posterAreaH * gh,
+            (cx + W * 0.35) / W * gw,
+            (cy + rad + W * 0.085) / posterAreaH * gh);
+          var faceHit = 0;
+          faceRects.forEach(function(fr){
+            faceHit += overlapFrac(cx - rad, cy - rad, cx + rad, cy + rad, fr) * 5;
+            faceHit += overlapFrac(cx - W * 0.35, cy + rad,
+              cx + W * 0.35, cy + rad + W * 0.085, fr) * 2;
+          });
+          var score = circ * 3 + hand + faceHit +
+            Math.abs(cxf - 0.5) * 0.6 + Math.abs(cyf - 0.48) * 0.6;
+          if (score < bestScore){
+            bestScore = score; logoCx = cx; logoCy = cy;
+          }
+        });
+      });
+    } catch (e) { /* keep exact middle */ }
+    var logoX = Math.round(logoCx - logoSize / 2);
+    var logoY = Math.round(logoCy - logoSize / 2);
     if (logo){
       ctx.save();
       ctx.globalAlpha = 0.55; /* blind, kurachu koode kaanunna vidhathil */
       ctx.beginPath();
-      ctx.arc(W / 2, midY, logoSize / 2, 0, Math.PI * 2);
+      ctx.arc(logoCx, logoCy, logoSize / 2, 0, Math.PI * 2);
       ctx.clip();
       ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
       ctx.restore();
@@ -1782,7 +1874,7 @@ function watermarkedPosterFile(slug, posterSrc, revokeSrc, strip){
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = Math.max(2, Math.round(W * 0.003));
       ctx.beginPath();
-      ctx.arc(W / 2, midY, logoSize / 2, 0, Math.PI * 2);
+      ctx.arc(logoCx, logoCy, logoSize / 2, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     } else {
@@ -1794,7 +1886,7 @@ function watermarkedPosterFile(slug, posterSrc, revokeSrc, strip){
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.font = "800 " + Math.round(W * 0.04) + "px Archivo, system-ui, sans-serif";
       ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 8;
-      ctx.fillText("MALLU TALKIES", W / 2, midY, W * 0.6);
+      ctx.fillText("MALLU TALKIES", logoCx, logoCy, W * 0.6);
       ctx.restore();
     }
     /* Instagram name under the middle logo, BLIND/blended low-opacity
@@ -1810,8 +1902,9 @@ function watermarkedPosterFile(slug, posterSrc, revokeSrc, strip){
     }
     ctx.globalAlpha = 0.45;
     ctx.fillStyle = "#ffffff"; /* blind/blended, a bit more visible, no box */
-    ctx.fillText(WATERMARK_HANDLE, W / 2,
-      Math.round(midY + logoSize / 2 + W * 0.02));
+    var handleCx = Math.max(tw / 2 + 16, Math.min(W - tw / 2 - 16, logoCx));
+    ctx.fillText(WATERMARK_HANDLE, handleCx,
+      Math.round(logoCy + logoSize / 2 + W * 0.02));
     ctx.restore();
     /* Written strips below the full poster — exactly like Instagram. */
     if (strip){
