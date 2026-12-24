@@ -883,7 +883,7 @@ var OTT_RELEASES = [
   {"t": "Maxton Hall Season 3 Finale (Episodes 5-6)", "date": "2026-12-23", "lang": "German", "plat": "Prime Video", "info": "Harriet Herbig-Matten, Damian Hardung \u00b7 Final episodes", "series": true},
   {"t": "Tu Hai Meri Kiran", "date": "2026-12-23", "lang": "Hindi", "plat": "Prime Video", "info": "Sonakshi Sinha, Zaheer Iqbal"},
   {"t": "Hail Mary", "date": "2026-12-24", "lang": "Malayalam", "plat": "Netflix", "info": ""},
-  {"t": "Merikutty Joseph Case", "date": "2026-12-24", "lang": "Malayalam", "plat": "ManoramaMAX", "info": ""},
+  {"t": "Merikutty Joseph Case", "date": "2026-12-24", "lang": "Malayalam", "plat": "ManoramaMAX", "platLabel": "ManoramaMAX | Prime Video", "info": "Malayalam Series", "series": true},
   {"t": "Udumbanchola Vision", "date": "2026-12-24", "lang": "Malayalam", "plat": "Sun NXT", "info": ""},
   {"t": "Once More", "date": "2026-12-24", "lang": "Tamil", "plat": "SonyLIV", "info": "Arjun Das, Aditi Shankar"},
   {"t": "Titanic (2026)", "date": "2026-12-24", "lang": "Tamil", "plat": "Sun NXT", "info": "Kalaiyarasan, Anandhi, Kaali Venkat"},
@@ -1616,7 +1616,7 @@ var AUDIO_LANGS = {
   "G.O.A.T": ["Telugu","Tamil","Hindi","Kannada","Malayalam"],
   "The Further Mis-Adventures of Cliff Booth": ["Hindi","Tamil","Telugu","English"],
   "Titanic (2026)": ["Tamil"],
-  "Carmeni Selvam": ["Tamil","Telugu"],
+  "Carmeni Selvam": ["Telugu","Malayalam","Kannada"],
   "Panditha Puthra": ["Telugu"],
   "Emily in Paris Season 6": ["English","Tamil","Hindi"],
   "Vishakha": ["Telugu"],
@@ -1669,7 +1669,8 @@ function nativeShare(title, text){
    WATERMARK (shared photo ONLY — website posters stay normal/clean):
    FULL poster, no crop, Full HD 1080px wide. Instagram DP logo
    (neon MT) circular in the MIDDLE, blind/blended ~48% opacity, with
-   @mallutalkies_ott_updates blind under it (Kabeer 2026-12-24:
+   @mallutalkies_ott_updates blind under it, written strips below
+   the poster exactly like Instagram (Kabeer 2026-12-24:
    "Igane venam epolum ful poster venam pinne webil ninn share
    akunna pic um igane mathi"; model sample-hello-kadhal-full-poster.jpg).
    Never top-left, never clear white bold. JPEG 0.95.
@@ -1677,6 +1678,21 @@ function nativeShare(title, text){
    shared instead so sharing never breaks. ---- */
 var detailPosterSlug = "";
 var detailPosterFile = null;
+var detailPosterKey = "";
+/* Verified episode counts shown on the share poster yellow strip,
+   same as the Instagram poster (Kabeer 2026-12-24). */
+var EPISODE_COUNTS = { "Merikutty Joseph Case": 6 };
+function stripDate(iso){
+  var p = iso.split("-");
+  return MONTHS[+p[1] - 1].toUpperCase() + " " + (+p[2]);
+}
+function makeShareStrip(title, lang, blue){
+  var langs = AUDIO_LANGS[title] || [lang];
+  var audio = "AUDIO: " + langs.join(" / ").toUpperCase();
+  if (EPISODE_COUNTS[title]) audio += " | " + EPISODE_COUNTS[title] + " EPISODES";
+  return { title: String(title).toUpperCase(), audio: audio,
+           blue: String(blue).toUpperCase() };
+}
 var WATERMARK_HANDLE = "@mallutalkies_ott_updates";
 var watermarkPromise = null;
 function loadWatermarkImage(){
@@ -1703,55 +1719,82 @@ function loadPosterImage(src){
     img.src = src;
   });
 }
-function watermarkedPosterFile(slug, posterSrc, revokeSrc){
+function watermarkedPosterFile(slug, posterSrc, revokeSrc, strip){
   return Promise.all([loadPosterImage(posterSrc), loadWatermarkImage()])
   .then(function(imgs){
     var poster = imgs[0], logo = imgs[1];
     if (!poster.naturalWidth || !poster.naturalHeight)
       throw new Error("no poster size");
-    /* Share image is always Full HD 1080px wide */
-    var W = 1080;
-    var H = Math.round(poster.naturalHeight * W / poster.naturalWidth);
+    /* Share image = SAME as the Instagram poster (Kabeer 2026-12-24
+       20:37: "nammal instayil idunna photo pole venam webil ninnu
+       share cheyyumbol"): Full HD 1080x1350, FULL poster (no crop)
+       on top, then the written strips below it — title, yellow AUDIO
+       strip with every audio, blue date/NOW STREAMING | platform
+       strip, MALLU TALKIES. */
+    var W = 1080, H = 1350;
+    var stripH = strip ? 248 : 0; /* 64 title + 58 audio + 72 blue + 54 brand */
+    var posterAreaH = H - stripH;
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("no canvas");
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(poster, 0, 0, W, H);
+    /* Side/top space (poster taller/narrower than the frame) filled
+       with the poster's own average colour, like the approved
+       sample-hello-kadhal-full-poster.jpg — never blurred, never crop. */
+    try {
+      var tmp = document.createElement("canvas"); tmp.width = 8; tmp.height = 8;
+      var tctx = tmp.getContext("2d");
+      tctx.drawImage(poster, 0, 0, 8, 8);
+      var data = tctx.getImageData(0, 0, 8, 8).data, r = 0, g = 0, b = 0, n = 0;
+      [0, 7, 56, 63].forEach(function(i){ /* four corners = poster edge colour */
+        r += data[i * 4]; g += data[i * 4 + 1]; b += data[i * 4 + 2]; n++;
+      });
+      ctx.fillStyle = "rgb(" + Math.round(r / n) + "," + Math.round(g / n) +
+        "," + Math.round(b / n) + ")";
+    } catch (e) { ctx.fillStyle = "#0b1020"; }
+    ctx.fillRect(0, 0, W, posterAreaH);
+    var scale = Math.min(W / poster.naturalWidth, posterAreaH / poster.naturalHeight);
+    var pw = Math.round(poster.naturalWidth * scale);
+    var ph = Math.round(poster.naturalHeight * scale);
+    var posterX = Math.round((W - pw) / 2);
+    var posterY = Math.round((posterAreaH - ph) / 2);
+    ctx.drawImage(poster, posterX, posterY, pw, ph);
+    var midY = Math.round(posterAreaH * 0.48);
     /* FULL poster (no crop), logo/Insta DP in the MIDDLE, blind/blended
        (Kabeer approved 2026-12-24, sample-hello-kadhal-full-poster.jpg).
        Circular DP ~30% of width, centre ~42% down, ~48% opacity, faint
        ring; face/title show through. Never top-left, never clear. */
     var logoSize = Math.round(W * 0.30);
     var logoX = Math.round((W - logoSize) / 2);
-    var logoY = Math.round(H * 0.42 - logoSize / 2);
+    var logoY = Math.round(midY - logoSize / 2);
     if (logo){
       ctx.save();
-      ctx.globalAlpha = 0.48;
+      ctx.globalAlpha = 0.55; /* blind, kurachu koode kaanunna vidhathil */
       ctx.beginPath();
-      ctx.arc(W / 2, H * 0.42, logoSize / 2, 0, Math.PI * 2);
+      ctx.arc(W / 2, midY, logoSize / 2, 0, Math.PI * 2);
       ctx.clip();
       ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
       ctx.restore();
       ctx.save();
-      ctx.globalAlpha = 0.35;
+      ctx.globalAlpha = 0.45;
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = Math.max(2, Math.round(W * 0.003));
       ctx.beginPath();
-      ctx.arc(W / 2, H * 0.42, logoSize / 2, 0, Math.PI * 2);
+      ctx.arc(W / 2, midY, logoSize / 2, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     } else {
       /* Logo file unreachable (e.g. single-file copy): blended brand
          text in the same spot so the shared poster is still marked. */
       ctx.save();
-      ctx.globalAlpha = 0.48;
+      ctx.globalAlpha = 0.58;
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.font = "800 " + Math.round(W * 0.04) + "px Archivo, system-ui, sans-serif";
       ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 8;
-      ctx.fillText("MALLU TALKIES", W / 2, H * 0.42, W * 0.6);
+      ctx.fillText("MALLU TALKIES", W / 2, midY, W * 0.6);
       ctx.restore();
     }
     /* Instagram name under the middle logo, BLIND/blended low-opacity
@@ -1765,11 +1808,64 @@ function watermarkedPosterFile(slug, posterSrc, revokeSrc){
       handleSize = Math.floor(handleSize * (W * 0.88) / tw);
       ctx.font = "800 " + handleSize + "px Archivo, system-ui, sans-serif";
     }
-    ctx.globalAlpha = 0.35;
-    ctx.fillStyle = "#ffffff"; /* blind/blended, no box, no stroke/shadow */
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = "#ffffff"; /* blind/blended, a bit more visible, no box */
     ctx.fillText(WATERMARK_HANDLE, W / 2,
-      Math.round(H * 0.42 + logoSize / 2 + W * 0.02));
+      Math.round(midY + logoSize / 2 + W * 0.02));
     ctx.restore();
+    /* Written strips below the full poster — exactly like Instagram. */
+    if (strip){
+      var fitFont = function(text, maxW, startSize, weight){
+        var size = startSize;
+        ctx.font = weight + " " + size + "px Archivo, Arial, sans-serif";
+        while (size > 20 && ctx.measureText(text).width > maxW){
+          size -= 2;
+          ctx.font = weight + " " + size + "px Archivo, Arial, sans-serif";
+        }
+        return size;
+      };
+      var sy = posterAreaH;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      /* Title strip */
+      ctx.fillStyle = "#000000"; ctx.fillRect(0, sy, W, 64);
+      ctx.fillStyle = "#ffffff";
+      fitFont(strip.title, W * 0.94, 46, "800");
+      ctx.fillText(strip.title, W / 2, sy + 34);
+      sy += 64;
+      /* Yellow AUDIO strip — every verified audio (+ episodes) */
+      ctx.fillStyle = "#ffd400"; ctx.fillRect(0, sy, W, 58);
+      ctx.fillStyle = "#000000";
+      fitFont(strip.audio, W * 0.94, 38, "800");
+      ctx.fillText(strip.audio, W / 2, sy + 31);
+      sy += 58;
+      /* Blue strip — date/NOW STREAMING | platform (Netflix in red) */
+      ctx.fillStyle = "#0b3d91"; ctx.fillRect(0, sy, W, 72);
+      fitFont(strip.blue, W * 0.94, 46, "800");
+      var parts = strip.blue.split("NETFLIX");
+      if (parts.length > 1){
+        var widths = parts.map(function(s){ return ctx.measureText(s).width; });
+        var nfW = ctx.measureText("NETFLIX").width;
+        var total = widths.reduce(function(a,b){ return a+b; }, 0) + nfW * (parts.length - 1);
+        var cx = (W - total) / 2;
+        ctx.textAlign = "left";
+        parts.forEach(function(s, i){
+          ctx.fillStyle = "#ffffff"; ctx.fillText(s, cx, sy + 38); cx += widths[i];
+          if (i < parts.length - 1){
+            ctx.fillStyle = "#e50914"; ctx.fillText("NETFLIX", cx, sy + 38); cx += nfW;
+          }
+        });
+        ctx.textAlign = "center";
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(strip.blue, W / 2, sy + 38);
+      }
+      sy += 72;
+      /* MALLU TALKIES strip */
+      ctx.fillStyle = "#000000"; ctx.fillRect(0, sy, W, 54);
+      ctx.fillStyle = "#ffc107";
+      fitFont("MALLU TALKIES", W * 0.94, 38, "800");
+      ctx.fillText("MALLU TALKIES", W / 2, sy + 29);
+    }
     return new Promise(function(resolve, reject){
       if (!canvas.toBlob){ reject(new Error("no toBlob")); return; }
       canvas.toBlob(function(blob){
@@ -1798,20 +1894,22 @@ function posterFileFromDataUri(slug){
   for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new File([bytes], slug + ".jpg", {type: mime});
 }
-function prepareDetailPosterFile(slug){
+function prepareDetailPosterFile(slug, strip){
   detailPosterSlug = slug || "";
   detailPosterFile = null;
+  detailPosterKey = slug + "|" + (strip ? strip.blue : "");
+  var myKey = detailPosterKey;
   if (!slug || !navigator.share || !navigator.canShare) return;
   loadWatermarkImage(); /* warm the logo cache before the share tap */
   function useFile(file){
-    if (detailPosterSlug === slug && file) detailPosterFile = file;
+    if (detailPosterKey === myKey && file) detailPosterFile = file;
   }
   function fallbackOriginal(){
     try { useFile(posterFileFromDataUri(slug)); } catch (e) {}
   }
   function fromInlinePoster(){
     if (!POSTER_DATA[slug]){ fallbackOriginal(); return; }
-    watermarkedPosterFile(slug, POSTER_DATA[slug], false)
+    watermarkedPosterFile(slug, POSTER_DATA[slug], false, strip)
       .then(useFile, fallbackOriginal);
   }
   if (window.fetch && window.URL && URL.createObjectURL){
@@ -1824,7 +1922,7 @@ function prepareDetailPosterFile(slug){
       return res.blob();
     }).then(function(blob){
       if (!blob || !blob.size) throw new Error("empty asset");
-      return watermarkedPosterFile(slug, URL.createObjectURL(blob), true);
+      return watermarkedPosterFile(slug, URL.createObjectURL(blob), true, strip);
     }).then(useFile, fromInlinePoster);
   } else {
     fromInlinePoster();
@@ -1895,6 +1993,7 @@ function openDetail(kind, idx, trigger){
     d.shareText = movieShareCaption(
       [m.lang + " Film " + hashTag(m.t), "Now Streaming", "On " + hashTag(m.plat)],
       m.t, m.lang);
+    d.strip = makeShareStrip(m.t, m.lang, "NOW STREAMING | " + m.plat);
   } else if (kind === "theatre"){
     var r = THEATRE_RELEASES[idx]; if (!r) return;
     var w = whenLabel(r.date);
@@ -1914,6 +2013,9 @@ function openDetail(kind, idx, trigger){
        (relDate(r.date) <= rToday ? "In Theatres From " : "Releasing In Theatres From ") +
          shareDate(r.date) + (r.expected ? " (Expected)" : "")],
       r.t, r.lang);
+    d.strip = makeShareStrip(r.t, r.lang,
+      relDate(r.date) <= rToday ? "NOW IN THEATRES"
+        : stripDate(r.date) + " | IN THEATRES" + (r.expected ? " (EXPECTED)" : ""));
   } else if (kind === "ott"){
     var o = OTT_RELEASES[idx]; if (!o) return;
     var ow = whenLabel(o.date);
@@ -1934,6 +2036,11 @@ function openDetail(kind, idx, trigger){
         : [o.lang + (o.series ? " Series " : " Film ") + hashTag(o.t),
            "Streaming From " + shareDate(o.date), "On " + hashTag(o.platLabel || o.plat)],
       o.t, o.lang);
+    d.strip = makeShareStrip(o.t, o.lang,
+      relDate(o.date) <= oToday
+        ? "NOW STREAMING | " + (o.platLabel || o.plat)
+        : stripDate(o.date) + " | " + (o.platLabel || o.plat) +
+          (o.expected ? " (EXPECTED)" : ""));
   } else return;
 
   var tr = TRAILERS[d.title];
@@ -1979,7 +2086,7 @@ function openDetail(kind, idx, trigger){
   else { watch.style.display = "none"; noWatch.textContent = d.noWatch; noWatch.hidden = false; }
   detailShareTitle = d.title + " \u2014 Mallu Talkies";
   detailShareText = d.shareText || SITE_SHARE_TEXT;
-  prepareDetailPosterFile(slug && POSTER_DATA[slug] ? slug : "");
+  prepareDetailPosterFile(slug && POSTER_DATA[slug] ? slug : "", d.strip);
   document.getElementById("detailWhatsApp").href = whatsAppUrl(detailShareText);
   document.getElementById("detailTelegram").href = telegramUrl(detailShareText);
   lastTrigger = trigger || null;
